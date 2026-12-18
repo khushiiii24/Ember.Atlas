@@ -22,7 +22,7 @@ const { chromium } = require("playwright");
     await p.locator(".snowHero[data-time=Morning]").waitFor();
     await p.evaluate(() => document.fonts.ready);
     await p.waitForTimeout(1500);
-    await p.screenshot({ path: "landing.png" });
+    await p.screenshot({ path: "images/previews/landing.png" });
     const model=p.locator(".village canvas");
     if(await model.evaluate(el=>el.style.opacity==="1")){
       const rect=await model.boundingBox();
@@ -36,14 +36,14 @@ const { chromium } = require("playwright");
       await p.locator(".tourStory").waitFor();
       await p.waitForTimeout(650);
     }
-    await p.screenshot({ path: "truckTour.png" });
+    await p.screenshot({ path: "images/previews/truckTour.png" });
     await p.getByLabel("Close village guide").click();
     for (const width of [320, 390, 768]) {
       await p.setViewportSize({ width, height: 844 });
       await p.waitForTimeout(350);
       if (await p.evaluate(() => document.body.scrollWidth > innerWidth))
         throw Error("Landing overflow " + width);
-      if (width === 390) await p.screenshot({ path: "landingMobile.png" });
+      if (width === 390) await p.screenshot({ path: "images/previews/landingMobile.png" });
     }
     await p.setViewportSize({ width: 1366, height: 850 });
     await p.waitForTimeout(400);
@@ -52,19 +52,19 @@ const { chromium } = require("playwright");
     await p.getByTitle("Night").click();
     await p.locator(".snowHero[data-time=Night]").waitFor();
     await p.waitForTimeout(1200);
-    await p.screenshot({ path: "evening.png" });
+    await p.screenshot({ path: "images/local/evening.png" });
     await p.evaluate(() =>
       window.scrollTo({ top: innerHeight * 1.36, behavior: "instant" }),
     );
     await p.waitForTimeout(500);
-    await p.screenshot({ path: "journey.png" });
+    await p.screenshot({ path: "images/previews/journey.png" });
     await p.evaluate(() =>
       window.scrollTo({ top: innerHeight * 0.75, behavior: "instant" }),
     );
     await p.getByRole("button", { name: "Sign in" }).click();
     await p.locator(".auth").waitFor();
     await p.waitForTimeout(1400);
-    await p.screenshot({ path: "first.png" });
+    await p.screenshot({ path: "images/local/first.png" });
     await p.locator(".choices button").last().click();
     await p.locator(".rolePath button").last().click();
     await p.locator("#roleHelp").getByText(/shelter’s code/).waitFor();
@@ -75,7 +75,7 @@ const { chromium } = require("playwright");
     await p.locator(".alpine[data-time=Sunset]").waitFor();
     await p.getByTitle("Night").click();
     await p.waitForTimeout(400);
-    await p.screenshot({ path: "night.png" });
+    await p.screenshot({ path: "images/previews/night.png" });
     await p.getByLabel("Choose location").click();
     await p.getByText("Use current location").click();
     await p.getByText("24°C").waitFor();
@@ -86,7 +86,7 @@ const { chromium } = require("playwright");
       if (await p.evaluate(() => document.body.scrollWidth > window.innerWidth))
         throw Error("Horizontal overflow");
       if (width === 390)
-        await p.screenshot({ path: "entryMobile.png", fullPage: true });
+        await p.screenshot({ path: "images/previews/entryMobile.png", fullPage: true });
     }
   } finally {
     await b.close();

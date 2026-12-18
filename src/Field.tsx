@@ -8,7 +8,7 @@ import {
   Warehouse,
 } from "lucide-react";
 import { Data, plan, sum } from "./model";
-import "./field.css";
+import "./styles/field.css";
 
 export function Valley({ page = 0 }: { page?: number }) {
   return (

@@ -61,15 +61,15 @@ import {
 import Streets from "./Streets";
 import { City } from "./Map";
 import "@fontsource-variable/inter/index.css";
-import "./style.css";
+import "./styles/style.css";
 import { Journey, Logo } from "./Winter";
-import "./theme.css";
-import "./daylight.css";
-import "./expedition.css";
+import "./styles/theme.css";
+import "./styles/daylight.css";
+import "./styles/expedition.css";
 import { FieldBoard, Valley } from "./Field";
 import { Jump, Tools } from "./Workspace";
-import "./workspace.css";
-import "./hearth.css";
+import "./styles/dashboard.css";
+import "./styles/hearth.css";
 const pages = [
   "Overview",
   "Shelters",
@@ -228,7 +228,7 @@ function App() {
     return (
       <center>
         {offline
-          ? "Start the local server with python server.py"
+          ? "Start the local server with npm start"
           : "Loading EmberAtlas…"}
       </center>
     );

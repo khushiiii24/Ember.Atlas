@@ -4,11 +4,12 @@
   "description": "Winter relief coordination with shelter data, delivery tracking and resource simulations.",
   "private": true,
   "scripts": {
-    "test": "python test_local.py",
-    "typecheck": "tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --jsx react-jsx --skipLibCheck --types vite/client main.tsx",
+    "test": "python -m tests.test_local",
+    "typecheck": "tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --jsx react-jsx --skipLibCheck --types vite/client src/main.tsx",
     "build": "vite build",
-    "start": "python server.py",
-    "dev": "vite"
+    "start": "python -m backend.server",
+    "dev": "vite",
+    "test:scenes": "node tests/check-scenes.cjs"
   },
   "keywords": [],
   "author": "",

@@ -1,5 +1,5 @@
 import secrets, hashlib, time, json, math
-from pathlib import Path
+from .paths import SHELTERS
 
 sessions={}
 positions={}
@@ -135,7 +135,7 @@ def extras(d,a,u,change):
         detail=name
     elif op=='enroll':
         require(r=='NGO')
-        record=next((x for x in json.loads(Path('shelters.json').read_text())['records'] if x['code']==a['code']),None)
+        record=next((x for x in json.loads(SHELTERS.read_text())['records'] if x['code']==a['code']),None)
         require(record and not any(s.get('ns')==a['code'] for s in d['sites']),'Check shelter code or existing enrollment.')
         require(28.35<=a['lat']<=28.9 and 76.8<=a['lng']<=77.4,'Provide a Delhi location.')
         d['sites'].append(dict(name=record['name'],ns=record['code'],lat=a['lat'],lng=a['lng'],need=0,urgent=False,updated=0))

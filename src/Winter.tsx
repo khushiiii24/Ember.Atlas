@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/unbounded";
 import "@fontsource-variable/geist-mono";
-import "./winter.css";
+import "./styles/winter.css";
 const motion = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches ||
   localStorage.getItem("ember-atlas-still") === "1";

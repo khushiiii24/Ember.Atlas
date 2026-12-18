@@ -1,4 +1,4 @@
-import server
+from backend import server
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import threading,subprocess,os,json,urllib.request,urllib.error
@@ -24,5 +24,5 @@ with TemporaryDirectory() as folder:
     assert d['hubs'][0]['stock']==490 and d['sites'][1]['need']==210
     print('Concurrent reservation passed')
     server.file.write_text(json.dumps(server.seed()))
-    subprocess.run(['node','check.cjs'],env={**os.environ,'TEST_SITE':url},check=True)
+    subprocess.run(['node','tests/check.cjs'],env={**os.environ,'TEST_SITE':url},check=True)
     http.shutdown()

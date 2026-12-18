@@ -25,7 +25,7 @@ import {
   MapPin,
 } from "lucide-react";
 import L from "leaflet";
-import "./portal.css";
+import "./styles/portal.css";
 const roles = ["NGO", "Donor", "Shelter", "Volunteer"];
 const roleStories = [
   [

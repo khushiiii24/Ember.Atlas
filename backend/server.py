@@ -1,8 +1,9 @@
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
-import json, threading, time, secrets, os, accounts
+from .paths import ROOT, SHELTERS
+import json, threading, time, secrets, os
+from . import accounts
 
-file = Path('workspace.json')
+file = ROOT / 'workspace.json'
 lock = threading.Lock()
 def now(): return int(time.time()*1000)
 
@@ -93,7 +94,7 @@ def change(d,a):
     d['version']+=1
 
 class Handler(SimpleHTTPRequestHandler):
-    def __init__(self,*args,**kwargs): super().__init__(*args,directory='dist',**kwargs)
+    def __init__(self,*args,**kwargs): super().__init__(*args,directory=ROOT / 'dist',**kwargs)
     def reply(self,obj,status=200):
         b=json.dumps(obj).encode()
         self.send_response(status)
@@ -111,7 +112,7 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.reply(dict(setup=not any(u['role']=='NGO' for u in d['accounts'])))
             u=accounts.identity(d,self.headers.get('Authorization'))
             if not u:return self.reply(dict(error='Sign in again.'),401)
-            if self.path=='/api/directory':return self.reply(json.loads(Path('shelters.json').read_text()))
+            if self.path=='/api/directory':return self.reply(json.loads(SHELTERS.read_text()))
             if self.path=='/api/tracks' and u['role']=='NGO':return self.reply(accounts.tracks(d))
             self.reply(accounts.view(d,u))
     def do_POST(self):
@@ -145,7 +146,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 if __name__=='__main__':
     if not file.exists():
-        legacy=Path('operations.json')
+        legacy=ROOT / 'operations.json'
         file.write_text(legacy.read_text() if legacy.exists() else json.dumps(seed()))
     ThreadingHTTPServer(('127.0.0.1',8018),Handler).serve_forever()
 

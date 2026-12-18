@@ -4,7 +4,22 @@
 
 EmberAtlas helps winter relief teams decide where to send blankets, coordinate pickups, and verify handovers. Teams can start with Delhi’s public shelter directory or add verified shelters and collection hubs in their own city. The Digital Twin lets coordinators simulate a cold night, a closed warehouse, or a shortage of drivers before changing any assignments.
 
-![EmberAtlas winter village with a snowman, an igloo and a delivery truck](landing.png)
+![EmberAtlas winter village with a snowman, an igloo and a delivery truck](images/previews/landing.png)
+
+## Project structure
+
+| Folder | Contents |
+| --- | --- |
+| [src](src/) | React pages, TypeScript planning logic and Three.js scene |
+| [src/styles](src/styles/) | Stylesheets for the public pages and dashboards |
+| [backend](backend/) | Python API, accounts and shelter data refresh |
+| [data](data/) | Public shelter snapshot |
+| [images/app](images/app/) | Artwork and icon served by Vite |
+| [images/previews](images/previews/) | README screenshots, excluded from the production bundle |
+| [tests](tests/) | Python integration checks and Playwright workflows |
+| [scripts](scripts/) | Winter village rendering utility |
+
+Run commands from the repository root. Private workspace records stay in their existing location and are excluded from Git.
 
 ## Try it locally
 
@@ -27,7 +42,7 @@ Open [EmberAtlas on localhost](http://127.0.0.1:8018) and choose **Sign in → N
 | Shelter | Report additional needs, flag urgency and give the volunteer a handover code. |
 | Volunteer | Claim a pickup, share GPS while on a delivery and submit a handover offline for later verification. |
 
-[Account selection](welcome.png) · [Night scene](night.png) · [Operations dashboard](desktop.png) · [Mobile preview](mobile.png) · [Digital Twin](twin.png)
+[Account selection](images/previews/welcome.png) · [Night scene](images/previews/night.png) · [Operations dashboard](images/previews/desktop.png) · [Mobile preview](images/previews/mobile.png) · [Digital Twin](images/previews/twin.png)
 
 ## Explore the winter village
 
@@ -37,11 +52,11 @@ Explore the blue winter village by selecting a 3D model or its labeled button. C
 
 On the login page, choose a role and select any of its three steps to preview the task. Volunteer and shelter registration require an NGO invitation.
 
-[Truck close-up](truckTour.png) · [Mobile village](landingMobile.png) · [Mobile login](entryMobile.png)
+[Truck close-up](images/previews/truckTour.png) · [Mobile village](images/previews/landingMobile.png) · [Mobile login](images/previews/entryMobile.png)
 
 ## Planning a blanket run
 
-![NGO dashboard with shelter needs and a proposed pickup](desktop.png)
+![NGO dashboard with shelter needs and a proposed pickup](images/previews/desktop.png)
 
 For a quick demo, open the urgent request in the overview header. If a shelter needs 240 blankets and you preview a load of 100, the planner shows 140 still needed. Change the load to see the shortfall update. Nothing is reserved until a coordinator confirms an assignment.
 
@@ -49,20 +64,20 @@ Use **Quick find** in the sidebar or press **Ctrl + K** (Windows/Linux) or **⌘
 
 | Workspace | What to try |
 | --- | --- |
-| [Shelters](workspace-1.png) | Choose a shelter to rank hubs by straight-line distance and check stock. |
-| [Inventory](workspace-2.png) | Move the reserve slider to estimate each hub’s shortfall. |
-| [Volunteers](workspace-3.png) | Select available people to preview their combined carrying capacity. |
-| [Deliveries](workspace-4.png) | Select a stage to filter trips and review the blanket count. |
-| [Digital Twin](workspace-5.png) | Load a freeze, outage or donation scenario and play the timeline. |
-| [Impact Lab](workspace-6.png) | Compare planned allocations for one shelter across three strategies. |
+| [Shelters](images/previews/workspace-1.png) | Choose a shelter to rank hubs by straight-line distance and check stock. |
+| [Inventory](images/previews/workspace-2.png) | Move the reserve slider to estimate each hub’s shortfall. |
+| [Volunteers](images/previews/workspace-3.png) | Select available people to preview their combined carrying capacity. |
+| [Deliveries](images/previews/workspace-4.png) | Select a stage to filter trips and review the blanket count. |
+| [Digital Twin](images/previews/workspace-5.png) | Load a freeze, outage or donation scenario and play the timeline. |
+| [Impact Lab](images/previews/workspace-6.png) | Compare planned allocations for one shelter across three strategies. |
 
 Reserve targets, crew selections, simulations and strategy previews do not reserve stock or assign volunteers.
 
-In the [overview](overview.png), select **Urgent only** to focus on urgent requests. Choose a shelter bar to see its suggested pickups, then adjust **Preview load** to see how many blankets would still be needed. **Review assignment** carries that quantity into the confirmation form. The [Nightfall switch](nightfall.png) changes the illustrated sky without changing the planning data.
+In the [overview](images/previews/overview.png), select **Urgent only** to focus on urgent requests. Choose a shelter bar to see its suggested pickups, then adjust **Preview load** to see how many blankets would still be needed. **Review assignment** carries that quantity into the confirmation form. The [Nightfall switch](images/previews/nightfall.png) changes the illustrated sky without changing the planning data.
 
 Use the landing page trip planner to estimate trips and the final load from a blanket count and vehicle capacity. This estimate does not reserve stock.
 
-![The winter scene continues into the relief journey](journey.png)
+![The winter scene continues into the relief journey](images/previews/journey.png)
 
 In the NGO overview, use **Dispatch queue** to review urgent needs, reports at least 24 hours old, and active deliveries. Select a row to inspect the record or download **Shift CSV** for a shelter handover. One-trip coverage uses available volunteers, stock and outstanding requests. **Compare plans** opens Impact Lab. The donor, volunteer and shelter dashboards show blanket totals by stage for the signed-in account.
 
@@ -97,7 +112,7 @@ Each available driver contributes one load. Suggested legs use a greedy nearest-
 
 ## Data sources and privacy
 
-- **Shelters.** The December 18, 2026 snapshot contains 369 positive-capacity, non-summer entries from the [DUSIB directory](https://delhishelterboard.in/occupancy-report/index-ag2.php). The [occupancy report](https://delhishelterboard.in/occupancy-report/) supplied 283 matched night counts for December 17. Run `python refresh.py` to refresh the snapshot. Confirm coordinates and operational status before enrollment. Occupancy does not establish blanket need or current vacancy.
+- **Shelters.** The December 18, 2026 snapshot contains 369 positive-capacity, non-summer entries from the [DUSIB directory](https://delhishelterboard.in/occupancy-report/index-ag2.php). The [occupancy report](https://delhishelterboard.in/occupancy-report/) supplied 283 matched night counts for December 17. Run `python -m backend.refresh` to refresh the snapshot. Confirm coordinates and operational status before enrollment. Occupancy does not establish blanket need or current vacancy.
 - **Demo data.** The eight starting sites, sample accounts shown in previews, stock levels and activity history are illustrative. Accounts for your local workspace are created during setup.
 - **Maps and weather.** The default schematic works offline. Street tiles come from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via Leaflet. Weather estimates come from [Open-Meteo](https://open-meteo.com/). Optional browser voice recognition may process audio online.
 - **Location.** GPS sharing requires browser permission. The server holds active fixes in memory and removes stale positions from the feed after 90 seconds. Stop sharing or complete the trip to clear a location.
@@ -118,7 +133,7 @@ The end-to-end suite uses Playwright and installed Microsoft Edge with a tempora
 With the local server running on port 8018, run the public page checks in a second terminal.
 
 ```sh
-node check-scenes.cjs
+npm run test:scenes
 ```
 
 These checks exercise the village tour, day-to-night transitions, role guidance and responsive layouts. They simulate location and weather responses and refresh the public page previews.

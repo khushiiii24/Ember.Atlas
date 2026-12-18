@@ -1,6 +1,6 @@
 """Refresh public shelter facts. Keep the previous snapshot on errors."""
 import json, html, re, urllib.request
-from pathlib import Path
+from .paths import SHELTERS
 
 base = 'https://delhishelterboard.in/occupancy-report/'
 def get(path):
@@ -35,7 +35,7 @@ def refresh():
     print('Matched',sum(r.get('night')!=None for r in records.values()))
     stamp=re.search(r'Report Last Updated on (.{1,55}?[ap]m)',clean(directory),re.I)
     if sum(r.get('night') is not None for r in records.values())<100 or len(records)<100 or len(dates)<7 or not stamp: raise ValueError('Unexpected DUSIB report format')
-    output=Path('shelters.json')
+    output=SHELTERS
     temp=output.with_suffix('.tmp')
     temp.write_text(json.dumps(dict(date=stamp[1],nightDate=dates[6],records=list(records.values()))))
     temp.replace(output)

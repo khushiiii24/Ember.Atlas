@@ -13,18 +13,18 @@ const { chromium } = require("playwright");
     await p.waitForSelector(".auth");
     await p.waitForTimeout(1250);
     await p.evaluate(() => document.fonts.ready);
-    await p.screenshot({ path: "welcome.png" });
+    await p.screenshot({ path: "images/previews/welcome.png" });
     await p.locator("input[name=name]").fill("Admin");
     await p.locator("input[name=password]").fill("Temporary-test-key");
     await p.getByText("Create account", { exact: true }).click();
     await p.waitForSelector(".map");
     await p.evaluate(() => document.fonts.ready);
     await p.waitForTimeout(1300);
-    await p.screenshot({ path: "desktop.png" });
-    await p.screenshot({ path: "overview.png", fullPage: true });
+    await p.screenshot({ path: "images/previews/desktop.png" });
+    await p.screenshot({ path: "images/previews/overview.png", fullPage: true });
     await p.locator(".skySwitch").click();
     await p.waitForTimeout(800);
-    await p.screenshot({ path: "nightfall.png" });
+    await p.screenshot({ path: "images/previews/nightfall.png" });
     await p.locator(".skySwitch").click();
     await p.locator(".priorityJump").click();
     await p.locator(".needLine[aria-pressed=true]").waitFor();
@@ -59,7 +59,7 @@ const { chromium } = require("playwright");
       await p.locator(".nav").nth(i).click();
       if (i > 0 && i <= 6) {
         await p.waitForTimeout(650);
-        await p.screenshot({ path: "workspace-" + i + ".png" });
+        await p.screenshot({ path: "images/previews/workspace-" + i + ".png" });
         await p.setViewportSize({ width: 390, height: 844 });
         if (await p.evaluate(() => document.body.scrollWidth > 390))
           throw Error("Mobile overflow " + i);
@@ -79,7 +79,7 @@ const { chromium } = require("playwright");
       console.log(await p.locator("h1").first().innerText());
       if (i === 5) {
         await p.waitForTimeout(1300);
-        await p.screenshot({ path: "twin.png", fullPage: true });
+        await p.screenshot({ path: "images/previews/twin.png", fullPage: true });
         await p.locator(".tool5 button").last().click();
         await p
           .locator(".scenario input")
@@ -228,7 +228,7 @@ const { chromium } = require("playwright");
     }
     await p.setViewportSize({ width: 390, height: 844 });
     await p.waitForTimeout(1300);
-    await p.screenshot({ path: "mobile.png" });
+    await p.screenshot({ path: "images/previews/mobile.png" });
     console.log(await p.evaluate(() => document.body.scrollWidth));
   } finally {
     await b.close();

@@ -28,13 +28,13 @@ const { chromium } = require("playwright"),
       .evaluate((c) => c.toDataURL());
     if (data.length > 30000)
       fs.writeFileSync(
-        "public/winter-village.png",
+        "images/app/winter-village.png",
         Buffer.from(data.split(",")[1], "base64"),
       );
-    await p.screenshot({ path: "landing.png", scale: "css" });
+    await p.screenshot({ path: "images/previews/landing.png", scale: "css" });
     await p.setViewportSize({ width: 390, height: 844 });
     await p.waitForTimeout(500);
-    await p.screenshot({ path: "phone-preview.png", scale: "css" });
+    await p.screenshot({ path: "images/local/phone-preview.png", scale: "css" });
   } finally {
     await b.close();
   }
