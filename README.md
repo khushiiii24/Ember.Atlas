@@ -1,0 +1,71 @@
+# EmberAtlas
+
+**Mapping need. Delivering warmth.**
+
+EmberAtlas helps winter relief teams in Delhi NCR decide where to send blankets, coordinate pickups, and verify handovers. Its Digital Twin lets coordinators test a cold night, a closed warehouse, or a shortage of drivers before changing any real assignments.
+
+![EmberAtlas operations overview with the Delhi relief map and activity feed](desktop.png)
+
+## Try it locally
+
+Use Node.js 22.13 or newer in the 22.x series, npm, and Python 3.10 or newer. The Python server uses the standard library.
+
+```sh
+npm ci
+npm run build
+npm start
+```
+
+Open [EmberAtlas on localhost](http://127.0.0.1:8018). On Windows, use `npm.cmd` if PowerShell blocks `npm.ps1`. The first NGO user sets the coordinator password. There is no email recovery in this prototype.
+
+## Four workspaces
+
+| Role | What you can do |
+| --- | --- |
+| NGO | Confirm stock, enroll shelters, issue invitations, assign deliveries and compare allocation plans. |
+| Donor | Pledge blankets, withdraw an open pledge and track the share of pooled stock assigned or delivered. |
+| Shelter | Report additional needs, flag urgency and give the volunteer a handover code. |
+| Volunteer | Claim a pickup, share GPS while on a delivery and submit a handover offline for later verification. |
+
+[Account selection](welcome.png) · [Mobile preview](mobile.png) · [Digital Twin](twin.png)
+
+## Walk through a delivery
+
+1. Create the NGO account. In **Team access**, issue separate invitations for the first volunteer and first shelter. Both profiles are linked to an example delivery. Each invitation is single-use and lasts 24 hours.
+2. Open the local address in fresh tabs and register the invited accounts. Donors can sign up directly. Sessions are per tab and end after 12 hours or a server restart.
+3. Pledge blankets as a donor. In **NGO → Inventory**, confirm receipt. Only confirmed blankets become available for assignment.
+4. From the shelter dashboard, enter additional need. A volunteer can complete the existing example trip with the shelter code, then claim a new pickup.
+5. On an active trip, volunteers can opt into **Share GPS**. The coordinator sees updates under **Live GPS**. The overview map uses illustrative truck positions.
+6. Confirm pickup, then enter the destination shelter’s code. If disconnected, keep the tab open until the queued verification syncs. The donor sees pooled allocation totals without beneficiary details.
+
+## Run a simulation
+
+Open **Digital Twin**, enter `60 arrivals, 2 volunteers cancel, 50 blankets donated`, and select **Set inputs**. Close a hub and play the scenario. Reset takes a fresh snapshot. Simulations never reserve live inventory.
+
+**Impact Lab** compares three allocation strategies using the same supply, requests and carrying capacity.
+
+- **Balanced** reserves a minimum share where feasible, then gives urgent shelters double weight for the remaining stock.
+- **First come** fills the oldest reports first.
+- **Proportional** divides supply according to outstanding need.
+
+Each available driver contributes one load. Suggested legs use a greedy nearest-pair heuristic and approximate straight-line distances. Review one leg at a time and recalculate after assignment. The prototype uses explicit rules. No trained model or AWS account is required.
+
+## Data sources and privacy
+
+- **Shelters.** The December 18, 2026 snapshot contains 369 positive-capacity, non-summer entries from the [DUSIB directory](https://delhishelterboard.in/occupancy-report/index-ag2.php). The [occupancy report](https://delhishelterboard.in/occupancy-report/) supplied 283 matched night counts for December 17. Run `python refresh.py` to refresh the snapshot. Confirm coordinates and operational status before enrollment. Occupancy does not establish blanket need or current vacancy.
+- **Demo data.** The eight starting sites, sample accounts shown in previews, stock levels, activity history and trend graphics are illustrative. Accounts for your local workspace are created during setup.
+- **Maps and weather.** The default schematic works offline. Street tiles come from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via Leaflet. Weather estimates come from [Open-Meteo](https://open-meteo.com/). Optional browser voice recognition may process audio online.
+- **Location.** GPS sharing requires browser permission. The server holds active fixes in memory and removes stale positions from the feed after 90 seconds. Stop sharing or complete the trip to clear a location.
+- **Local storage.** The server binds to loopback. Use test accounts. Protect `workspace.json`, legacy `operations.json` and any synced copies. These files can contain private records, password hashes and verification codes. They are excluded from Git. Use one server process. Separate physical devices require a secure network deployment.
+
+## Development and checks
+
+The frontend uses React, TypeScript, Tailwind CSS and Vite. The Python server enforces role permissions, serializes updates and checks inventory versions. Run `npm run dev` in a second terminal alongside the Python server for hot reload. Rebuild after editing to update the version served on port 8018.
+
+```sh
+npm run typecheck
+npm run build
+npm test
+```
+
+The end-to-end suite uses Playwright and installed Microsoft Edge with a temporary database. It checks competing claims, all four dashboards, invitation registration, simulated GPS, cancellation recovery, offline handovers and donor allocation. It also regenerates the four preview images.
