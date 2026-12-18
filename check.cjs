@@ -8,7 +8,9 @@ const { chromium } = require("playwright");
     await p.goto(process.env.TEST_SITE || "http://127.0.0.1:8018", {
       waitUntil: "domcontentloaded",
     });
+    await p.getByRole("button", { name: "Sign in" }).click();
     await p.waitForSelector(".auth");
+    await p.waitForTimeout(1250);
     await p.evaluate(() => document.fonts.ready);
     await p.screenshot({ path: "welcome.png" });
     await p.locator("input[name=name]").fill("Admin");
@@ -16,11 +18,13 @@ const { chromium } = require("playwright");
     await p.getByText("Create account", { exact: true }).click();
     await p.waitForSelector(".map");
     await p.evaluate(() => document.fonts.ready);
+    await p.waitForTimeout(1300);
     await p.screenshot({ path: "desktop.png" });
     for (const i of [1, 2, 3, 4, 5, 6, 7, 0]) {
       await p.locator(".nav").nth(i).click();
       console.log(await p.locator("h1").first().innerText());
       if (i === 5) {
+        await p.waitForTimeout(1300);
         await p.screenshot({ path: "twin.png", fullPage: true });
         await p
           .locator(".scenario input")
@@ -60,7 +64,8 @@ const { chromium } = require("playwright");
             headers: {
               Authorization: await p.evaluate(
                 () =>
-                  JSON.parse(sessionStorage.getItem("ember-atlas-session")).token,
+                  JSON.parse(sessionStorage.getItem("ember-atlas-session"))
+                    .token,
               ),
             },
           })
@@ -99,11 +104,11 @@ const { chromium } = require("playwright");
         });
         tab.setDefaultTimeout(8000);
         await tab.goto(process.env.TEST_SITE);
-        await tab.locator(".choices button").filter({ hasText: role }).click();
+        await tab.locator(".rolegrid button").filter({ hasText: role }).click();
         await tab.locator("input[name=name]").fill("Local" + role);
         await tab.locator("input[name=password]").fill("Test-only-password");
         if (invite) await tab.locator("input[name=invite]").fill(invite);
-        await tab.locator(".auth form button").click();
+        await tab.locator(".auth form button.primary").click();
         await tab.locator(".personal").waitFor();
         if (await tab.evaluate(() => document.body.scrollWidth > 390))
           throw Error(role + " overflow");
@@ -145,9 +150,9 @@ const { chromium } = require("playwright");
       await donor.getByText(/15 assigned/).waitFor();
       const newCode = (
         await shelter
+          .locator(".leg")
+          .filter({ hasText: "EA-107" })
           .locator("output")
-          .filter({ hasText: "Handover code" })
-          .first()
           .innerText()
       ).slice(-4);
       await driver.locator("input[name=code]").fill(newCode);
@@ -155,6 +160,7 @@ const { chromium } = require("playwright");
       await driver.getByText("Verify handover").click();
       await driver.getByText(/Handover queued/).waitFor();
       await driver.context().setOffline(false);
+      await driver.getByText("Find a pickup").waitFor({ timeout: 12000 });
       await donor.getByText(/15 delivered/).waitFor({ timeout: 11000 });
       console.log(
         "Volunteer claim, offline sync and donor allocation verified",
@@ -166,6 +172,7 @@ const { chromium } = require("playwright");
       await p.locator(".nav").nth(0).click();
     }
     await p.setViewportSize({ width: 390, height: 844 });
+    await p.waitForTimeout(1300);
     await p.screenshot({ path: "mobile.png" });
     console.log(await p.evaluate(() => document.body.scrollWidth));
   } finally {

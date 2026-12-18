@@ -1,3 +1,4 @@
+import { Locality, usePlace } from "./Daylight";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -60,6 +61,9 @@ import Streets from "./Streets";
 import { City } from "./Map";
 import "@fontsource-variable/inter/index.css";
 import "./style.css";
+import { Journey, Logo } from "./Winter";
+import "./theme.css";
+import "./daylight.css";
 const pages = [
   "Overview",
   "Shelters",
@@ -133,7 +137,11 @@ function Spark({ i }: { i: number }) {
   );
 }
 function App() {
-  const [streets, street] = useState(false),
+  const place = usePlace();
+  useEffect(() => {
+    if (place) street(true);
+  }, [place]);
+  const [streets, street] = useState(!!place),
     [prompt, Prompt] = useState(""),
     [hint, Hint] = useState("");
   const [d, D] = useState<Data>(),
@@ -144,7 +152,6 @@ function App() {
     [wide, W] = useState(false),
     [query, Q] = useState(""),
     [error, E] = useState(""),
-    [weather, T] = useState<any>(),
     [offline, O] = useState(false),
     [toast, F] = useState(""),
     [sel, S] = useState<any>({});
@@ -206,17 +213,6 @@ function App() {
         .catch(() => O(true));
     poll();
     const int = setInterval(poll, 3000);
-    const forecast = () =>
-      fetch(
-        "https://api.open-meteo.com/v1/forecast?latitude=28.61&longitude=77.21&current=temperature_2m&daily=temperature_2m_min&timezone=Asia%2FKolkata&forecast_days=2",
-      )
-        .then((r) => r.json())
-        .then((x) => {
-          if (x.current) T(x);
-        })
-        .catch(() => {});
-    forecast();
-    const timer = setInterval(forecast, 900000);
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         M("");
@@ -227,7 +223,7 @@ function App() {
     window.addEventListener("keydown", key);
     return () => {
       clearInterval(int);
-      clearInterval(timer);
+
       window.removeEventListener("keydown", key);
     };
   }, []);
@@ -536,7 +532,7 @@ function App() {
   );
   const assign = (r: any) => open("assign", 0, { ...r });
   const summaries = [
-    "Coordinate winter relief across Delhi NCR.",
+    "Coordinate winter relief across your network.",
     "Track open blanket requests and verify older reports.",
     "Manage blankets received at collection hubs.",
     "Manage availability and carrying capacity.",
@@ -544,7 +540,7 @@ function App() {
     "Test disruptions on a separate snapshot of local operations.",
     "Compare allocation strategies on current local data.",
     "Review changes across your local workspace.",
-    "Browse official Delhi shelter records and enroll a verified location.",
+    "Add local sites or browse official Delhi shelter records.",
     "Issue profile-specific invitations to shelters and volunteers.",
     "Follow opt-in location updates from volunteers.",
   ];
@@ -553,17 +549,7 @@ function App() {
       {menu && <div className="scrim" onClick={() => B(false)} />}
       <aside>
         <div className="brand">
-          <svg width="36" height="41" viewBox="0 0 40 44">
-            <path
-              fill="#ff783f"
-              d="M19 1C22 14 3 15 3 28a17 16 0 0 0 34 0c0-6-3-12-7-16 1 4-1 6-3 7C29 12 25 5 19 1Z"
-            />
-            <path
-              fill="#ffd396"
-              d="M20 21c0 7-9 9-8 15 2 10 17 9 17-1 0-5-5-8-9-14"
-            />
-          </svg>
-          EmberAtlas
+          <Logo />
         </div>
         {pages.map((p, i) => {
           const Icon = icons[i];
@@ -592,7 +578,7 @@ function App() {
         <div className="bottom">
           <div className="demo">
             <Database size={17} /> Local demo
-            <p>Sample relief data • Delhi NCR</p>
+            <p>Delhi sample network</p>
           </div>
           <div className="profile">
             <b>{session().name.slice(0, 2).toUpperCase()}</b>
@@ -609,15 +595,8 @@ function App() {
             <PanelLeft />
           </button>
           <span className="divider" />
-          <MapPin size={17} />
-          Delhi NCR
+          <Locality />
           <div className="grow" />
-          <button className="weather" onClick={() => open("Weather")}>
-            <CloudSun />
-            {weather
-              ? Math.round(weather.current.temperature_2m) + "°C"
-              : "Weather"}
-          </button>
           <span className="divider" />
           <button className="bell" title="Activity" onClick={() => go(7)}>
             <Bell />
@@ -625,7 +604,8 @@ function App() {
           </button>
           <Exit />
         </header>
-        <article>
+        <Journey key={page} />
+        <article key={page}>
           {pending > 0 && (
             <div className="status orange">
               {pending} handover(s) queued · awaiting reconnection
@@ -926,11 +906,23 @@ function App() {
                     changes from {plan(snapshot || d, mode, minimum).short} to{" "}
                     {result.short} blankets.
                   </p>
-                  <div className="flow">
+                  <div
+                    className="flow"
+                    style={{
+                      height: Math.max(
+                        360,
+                        lab.sites.length * 50,
+                        lab.hubs.length * 68,
+                      ),
+                    }}
+                  >
                     {lab.hubs.map((h, i) => (
                       <span
                         key={i}
-                        style={{ left: 0, top: ((i + 0.5) / 3) * 100 + "%" }}
+                        style={{
+                          left: 0,
+                          top: ((i + 0.5) / lab.hubs.length) * 100 + "%",
+                        }}
                       >
                         {h.name}
                         <p>{h.stock} in stock</p>
@@ -942,15 +934,15 @@ function App() {
                           key={i}
                           d={
                             "M0 " +
-                            ((r.h + 0.5) / 3) * 100 +
+                            ((r.h + 0.5) / lab.hubs.length) * 100 +
                             " C40 " +
-                            ((r.h + 0.5) / 3) * 100 +
+                            ((r.h + 0.5) / lab.hubs.length) * 100 +
                             " 60 " +
-                            ((r.s + 0.5) / 8) * 100 +
+                            ((r.s + 0.5) / lab.sites.length) * 100 +
                             " 100 " +
-                            ((r.s + 0.5) / 8) * 100
+                            ((r.s + 0.5) / lab.sites.length) * 100
                           }
-                          stroke={["#62adff", "#ff9148", "#39d6a0"][r.h]}
+                          stroke={["#62adff", "#ff9148", "#39d6a0"][r.h % 3]}
                           strokeDasharray="7 4"
                           fill="none"
                           vectorEffect="non-scaling-stroke"
@@ -961,7 +953,10 @@ function App() {
                     {lab.sites.map((s, i) => (
                       <span
                         key={i}
-                        style={{ right: 0, top: ((i + 0.5) / 8) * 100 + "%" }}
+                        style={{
+                          right: 0,
+                          top: ((i + 0.5) / lab.sites.length) * 100 + "%",
+                        }}
                       >
                         {s.name}{" "}
                         <b>
@@ -1112,22 +1107,6 @@ function App() {
                   <ChevronRight />
                 </button>
               ))}
-            {modal === "Weather" && (
-              <p>
-                {weather
-                  ? "Delhi • " +
-                    weather.current.time.replace("T", " ") +
-                    " IST. Model estimate " +
-                    weather.current.temperature_2m +
-                    "°C. Tomorrow’s forecast low " +
-                    weather.daily.temperature_2m_min[1] +
-                    "°C."
-                  : "Weather feed unavailable. Use manual arrival assumptions in Digital Twin."}{" "}
-                <a href="https://open-meteo.com/" target="_blank">
-                  Open-Meteo
-                </a>
-              </p>
-            )}
             {modal === "Map key" && (
               <>
                 <button
@@ -1140,7 +1119,7 @@ function App() {
                   Switch to {streets ? "schematic" : "OpenStreetMap streets"}
                 </button>
                 <p>
-                  Delhi NCR · illustrative street layout and approximate
+                  The Delhi schematic uses illustrative streets and approximate
                   locations. Select any hub, shelter or delivery marker to
                   manage it. Dashed lines connect pickups to destinations and
                   are not navigation directions.

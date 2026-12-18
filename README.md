@@ -2,9 +2,11 @@
 
 **Mapping need. Delivering warmth.**
 
-EmberAtlas helps winter relief teams in Delhi NCR decide where to send blankets, coordinate pickups, and verify handovers. Its Digital Twin lets coordinators test a cold night, a closed warehouse, or a shortage of drivers before changing any real assignments.
+EmberAtlas helps winter relief teams decide where to send blankets, coordinate pickups, and verify handovers. Teams can start with Delhi’s public shelter directory or add verified shelters and collection hubs in their own city. The Digital Twin lets coordinators simulate a cold night, a closed warehouse, or a shortage of drivers before changing any assignments.
 
-![EmberAtlas operations overview with the Delhi relief map and activity feed](desktop.png)
+![EmberAtlas winter village with a snowman, an igloo and a delivery truck](landing.png)
+
+The landing page uses an original Three.js scene with snowfall and pointer effects. Pause motion using the bottom-right control. A still render is available for reduced motion and browsers without WebGL. The palette and typography reference [Winter Hacks](https://www.wemakedevs.org/aws/winter).
 
 ## Try it locally
 
@@ -16,7 +18,7 @@ npm run build
 npm start
 ```
 
-Open [EmberAtlas on localhost](http://127.0.0.1:8018). On Windows, use `npm.cmd` if PowerShell blocks `npm.ps1`. The first NGO user sets the coordinator password. There is no email recovery in this prototype.
+Open [EmberAtlas on localhost](http://127.0.0.1:8018) and choose **Sign in → NGO** for coordinator setup. On Windows, use `npm.cmd` if PowerShell blocks `npm.ps1`. The first NGO user sets the coordinator password. There is no email recovery in this prototype.
 
 ## Four workspaces
 
@@ -27,7 +29,15 @@ Open [EmberAtlas on localhost](http://127.0.0.1:8018). On Windows, use `npm.cmd`
 | Shelter | Report additional needs, flag urgency and give the volunteer a handover code. |
 | Volunteer | Claim a pickup, share GPS while on a delivery and submit a handover offline for later verification. |
 
-[Account selection](welcome.png) · [Mobile preview](mobile.png) · [Digital Twin](twin.png)
+[Account selection](welcome.png) · [Night scene](night.png) · [Operations dashboard](desktop.png) · [Mobile preview](mobile.png) · [Digital Twin](twin.png)
+
+## Daylight and local areas
+
+Scroll on the landing or sign-in scene, or select a time using the slider and four sky icons. The clock controls the illustration only. The login landscape is original generated artwork.
+
+Choose **Set location** to use browser geolocation or search for a city. Coordinates are rounded to two decimals and saved in the current tab. Open-Meteo receives the city search or rounded coordinates for forecasts. The NGO street map can switch between **My area** and **Network**. Donor and volunteer hub selectors show approximate straight-line distances. Clear the selection from the same menu. Volunteer GPS sharing is separate.
+
+Coordinators can add a public shelter or collection hub in **Directory → Add a network location**. Verify coordinates before saving. These additions share the existing network. The schematic and government dataset are specific to Delhi.
 
 ## Walk through a delivery
 

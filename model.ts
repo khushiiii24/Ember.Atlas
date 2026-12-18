@@ -34,8 +34,16 @@ export const free = (d: Data) =>
 export const sum = (x: number[]) => x.reduce((a, b) => a + b, 0);
 export const demand = (d: Data) => sum(d.sites.map((s) => s.need));
 export const supply = (d: Data) => sum(d.hubs.map((s) => s.stock));
-export const distance = (a: Hub, b: Site) =>
-  Math.hypot(111 * (a.lat - b.lat), 97.5 * (a.lng - b.lng));
+type Point = { lat: number; lng: number };
+export function distance(a: Point, b: Point) {
+  const rad = Math.PI / 180;
+  const h =
+    Math.sin(((a.lat - b.lat) * rad) / 2) ** 2 +
+    Math.cos(a.lat * rad) *
+      Math.cos(b.lat * rad) *
+      Math.sin(((a.lng - b.lng) * rad) / 2) ** 2;
+  return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
 export const strategies = ["Balanced", "First come", "Proportional"];
 export function plan(d: Data, mode = 0, minimum = 60) {
   const needs = d.sites.map((s) => s.need),

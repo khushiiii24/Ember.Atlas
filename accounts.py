@@ -45,6 +45,7 @@ def view(d,u):
     if r=='NGO':
         return {k:v for k,v in d.items() if k not in ['accounts','invites']}
     out=dict(version=d['version'],hubs=[h['name'] for h in d['hubs']])
+    out['hubLocations']=[dict(lat=h['lat'],lng=h['lng']) for h in d['hubs']]
     if r=='Donor':
         out['donations']=[dict(x,id=i) for i,x in enumerate(d['donations']) if x['owner']==u['id']]
         return out
@@ -118,6 +119,20 @@ def extras(d,a,u,change):
         x['status']='Withdrawn'
         title='Pledge withdrawn'
         detail=f"{x['q']} blankets"
+    elif op=='add_location':
+        require(r=='NGO')
+        name=a['name'].strip()
+        require(2<=len(name)<=70 and a['kind'] in ('Shelter','Hub'),'Enter a site name and type.')
+        require(-90<=a['lat']<=90 and -180<=a['lng']<=180,'Enter valid site coordinates.')
+        is_hub=a['kind']=='Hub'
+        items=d['hubs' if is_hub else 'sites']
+        require(not any(x['name'].casefold()==name.casefold() for x in items),'Name already registered.')
+        site=dict(name=name,lat=a['lat'],lng=a['lng'],custom=True)
+        if is_hub:site['stock']=0
+        else:site.update(need=0,urgent=False,updated=0)
+        items.append(site)
+        title=a['kind']+' added'
+        detail=name
     elif op=='enroll':
         require(r=='NGO')
         record=next((x for x in json.loads(Path('shelters.json').read_text())['records'] if x['code']==a['code']),None)

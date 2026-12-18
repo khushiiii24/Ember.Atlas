@@ -1,3 +1,15 @@
+import { Daylight, Locality, usePlace } from "./Daylight";
+import { distance } from "./model";
+import {
+  Eye,
+  EyeOff,
+  Snowflake,
+  ArrowLeft,
+  ShieldCheck,
+  UserRound,
+  KeyRound,
+} from "lucide-react";
+import { Landing, Logo, Journey, WeatherFX } from "./Winter";
 import React, { useEffect, useState, useRef } from "react";
 import {
   Flame,
@@ -72,6 +84,7 @@ export function Exit() {
           await request({ op: "logout" });
         } finally {
           sessionStorage.removeItem("ember-atlas-session");
+          history.replaceState(null, "", location.pathname);
           location.reload();
         }
       }}
@@ -86,129 +99,206 @@ export function Gate({ children }: { children: React.ReactNode }) {
     [signup, A] = useState(false),
     [setup, S] = useState(false),
     [error, E] = useState("");
+  const [showPassword, show] = useState(false);
+  const [entering, enter] = useState(location.hash === "#account");
+  const [signingIn, login] = useState(false);
+  useEffect(() => {
+    const sync = () => enter(location.hash === "#account");
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+  useEffect(() => {
+    if (role === "NGO") A(setup);
+  }, [role, setup]);
   const me = session();
   useEffect(() => {
     if (!me)
       request(null, "/api/setup")
         .then((v) => {
           S(v.setup);
-          A(v.setup);
         })
         .catch(() => E("Local server unavailable."));
   }, []);
-  if (me) return me.role === "NGO" ? children : <Personal me={me} />;
-  return (
-    <div className="entrance">
-      <div className="welcome">
-        <div className="brand">
-          <Flame fill="#ff884f" color="#ffac69" size={37} />
-          EmberAtlas
-        </div>
-        <div className="eyebrow">DELHI NCR • WINTER RELIEF</div>
-        <h1>
-          One network,
-          <br />
-          <span>four ways to help.</span>
-        </h1>
-        <p>Choose your workspace to coordinate winter supplies.</p>
-        <div className="choices">
-          {roles.map((r, i) => {
-            const Icon = icons[i];
-            return (
-              <button
-                key={r}
-                className={r === role ? "chosen" : ""}
-                onClick={() => {
-                  R(r);
-                  A(r === "NGO" ? setup : true);
-                  E("");
-                }}
-              >
-                <Icon />
-                <strong>{r}</strong>
-                <p>{desc[i]}</p>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-      <section className="auth">
-        <div className="eyebrow">{role.toUpperCase()} WORKSPACE</div>
-        <h2>
-          {signup
-            ? role === "NGO"
-              ? "Set up your NGO"
-              : "Create account"
-            : "Welcome back"}
-        </h2>
-        <p>
-          {role === "NGO" && signup
-            ? "The first coordinator manages invitations on this computer."
-            : desc[roles.indexOf(role)]}
-        </p>
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const fields = Object.fromEntries(new FormData(e.currentTarget));
-            try {
-              const user = await request({
-                ...fields,
-                op: signup ? "register" : "login",
-                role,
-              });
-              sessionStorage.setItem("ember-atlas-session", JSON.stringify(user));
-              location.reload();
-            } catch (err: any) {
-              E(err.message);
-            }
+  if (me)
+    return (
+      <>
+        <WeatherFX />
+        {me.role === "NGO" ? (
+          children
+        ) : (
+          <>
+            <Journey />
+            <Personal me={me} />
+          </>
+        )}
+      </>
+    );
+  if (!entering)
+    return (
+      <>
+        <WeatherFX dense />
+        <Journey />
+        <Landing
+          enter={(r, sign = false) => {
+            login(sign);
+            R(r);
+            A(r === "NGO" ? setup : !sign);
+            E("");
+            location.hash = "account";
+            enter(true);
+            window.scrollTo({ top: 0, behavior: "instant" });
           }}
-        >
-          <label>
-            Username
-            <input
-              name="name"
-              required
-              minLength={2}
-              maxLength={45}
-              autoComplete="username"
-            />
-          </label>
-          <label>
-            Password
-            <input
-              name="password"
-              type="password"
-              placeholder="At least 10 characters"
-              minLength={10}
-              required
-              autoComplete={signup ? "new-password" : "current-password"}
-            />
-          </label>
-          {signup && ["Volunteer", "Shelter"].includes(role) && (
-            <label>
-              One-time invitation from NGO
-              <input name="invite" required />
-            </label>
-          )}
-          {error && <p className="warn">{error}</p>}
-          <button className="btn primary">
-            {signup ? "Create account" : "Sign in"}
-            <ArrowRight />
-          </button>
-        </form>
-        {role !== "NGO" && (
-          <button
-            className="link"
-            onClick={() => {
-              A(!signup);
-              E("");
+        />
+      </>
+    );
+  return (
+    <div className="dayTrack loginTrack" id="account">
+      <div className="entrance alpine">
+        <WeatherFX dense />
+        <Journey key={role} />
+        <div className="alpineView" />
+        <Daylight login />
+        <nav className="snowNav">
+          <a href="#home" aria-label="EmberAtlas home">
+            <Logo />
+          </a>
+          <Locality />
+          <a className="homeLink" href="#home">
+            <ArrowLeft size={16} /> <span>Back to home</span>
+          </a>
+        </nav>
+        <div className="storyCopy">
+          <div>
+            <Snowflake size={15} /> Winter relief network
+          </div>
+          <h1>
+            Warmth starts
+            <br />
+            with you.
+          </h1>
+        </div>
+        <section className="auth">
+          <div className="snowLabel">
+            <Snowflake size={17} /> {role} workspace
+          </div>
+          <h2>
+            {signup
+              ? role === "NGO"
+                ? "Set up your NGO"
+                : "Create account"
+              : "Welcome back"}
+          </h2>
+          <p>
+            {signup && role === "NGO"
+              ? "Create your coordinator account to manage relief."
+              : desc[roles.indexOf(role)]}
+          </p>
+          <div className="choices">
+            {roles.map((r, i) => {
+              const Icon = icons[i];
+              return (
+                <button
+                  key={r}
+                  className={r === role ? "chosen" : ""}
+                  onClick={() => {
+                    show(false);
+                    R(r);
+                    A(r === "NGO" ? setup : !signingIn);
+                    E("");
+                  }}
+                >
+                  <Icon />
+                  <strong>{r}</strong>
+                </button>
+              );
+            })}
+          </div>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const fields = Object.fromEntries(new FormData(e.currentTarget));
+              try {
+                const user = await request({
+                  ...fields,
+                  op: signup ? "register" : "login",
+                  role,
+                });
+                sessionStorage.setItem(
+                  "ember-atlas-session",
+                  JSON.stringify(user),
+                );
+                history.replaceState(null, "", location.pathname);
+                location.reload();
+              } catch (err: any) {
+                E(err.message);
+              }
             }}
           >
-            {signup ? "Already registered? Sign in" : "Create a new account"}
-          </button>
-        )}
-        <p className="fine">Local workspace · each tab has its own sign-in.</p>
-      </section>
+            <label>
+              Username
+              <span className="inputWrap">
+                <UserRound size={17} />
+                <input
+                  placeholder="Your username"
+                  name="name"
+                  required
+                  minLength={2}
+                  maxLength={45}
+                  autoComplete="username"
+                />
+              </span>
+            </label>
+            <label>
+              Password
+              <span className="inputWrap">
+                <KeyRound size={17} />
+                <input
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="At least 10 characters"
+                  minLength={10}
+                  required
+                  autoComplete={signup ? "new-password" : "current-password"}
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  onClick={() => show(!showPassword)}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </span>
+            </label>
+            {signup && ["Volunteer", "Shelter"].includes(role) && (
+              <label>
+                One-time invitation from NGO
+                <input name="invite" required />
+              </label>
+            )}
+            {error && <p className="warn">{error}</p>}
+            <button className="btn primary">
+              {signup ? "Create account" : "Sign in"}
+              <ArrowRight />
+            </button>
+          </form>
+          {role !== "NGO" && (
+            <button
+              className="link"
+              onClick={() => {
+                login(signup);
+                A(!signup);
+                E("");
+              }}
+            >
+              {signup ? "Already registered? Sign in" : "Create a new account"}
+            </button>
+          )}
+          <p className="fine">
+            <ShieldCheck size={15} /> Local workspace · Sign-in stays in this
+            tab
+          </p>
+        </section>
+      </div>
     </div>
   );
 }
@@ -271,6 +361,7 @@ export function Access({ d }: { d: any }) {
   );
 }
 export function Directory({ save }: { save: (a: any) => Promise<void> }) {
+  const place = usePlace();
   const [list, D] = useState<any>(),
     [search, Q] = useState(""),
     [record, R] = useState<any>(),
@@ -289,6 +380,76 @@ export function Directory({ save }: { save: (a: any) => Promise<void> }) {
   );
   return (
     <section className="pad">
+      <h2>Network locations</h2>
+      <p>
+        Add a shelter or collection hub in any city. Use verified public
+        coordinates, not a personal address. New sites start with zero stock or
+        requests.
+      </p>
+      <details className="enroll">
+        <summary>Add a network location</summary>
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const form = e.currentTarget,
+              f = new FormData(form);
+            try {
+              await save({
+                op: "add_location",
+                kind: f.get("kind"),
+                name: f.get("name"),
+                lat: Number(f.get("lat")),
+                lng: Number(f.get("lng")),
+              });
+              M("Location added. Open Streets on the overview map to see it.");
+              form.reset();
+            } catch (err: any) {
+              M(err.message);
+            }
+          }}
+        >
+          {place && (
+            <p>
+              Selected area · {place.lat}, {place.lng} (approximate)
+            </p>
+          )}
+          <label>
+            Type
+            <select name="kind">
+              <option>Shelter</option>
+              <option>Hub</option>
+            </select>
+          </label>
+          <label>
+            Public name and city
+            <input required minLength={2} maxLength={70} name="name" />
+          </label>
+          <div className="portalrow">
+            <input
+              name="lat"
+              required
+              type="number"
+              min="-90"
+              max="90"
+              step="any"
+              placeholder="Latitude"
+              aria-label="Site latitude"
+            />
+            <input
+              name="lng"
+              required
+              type="number"
+              min="-180"
+              max="180"
+              step="any"
+              placeholder="Longitude"
+              aria-label="Site longitude"
+            />
+            <button className="btn primary">Add location</button>
+          </div>
+        </form>
+      </details>
+      <p role="status">{msg}</p>
       <h2>Delhi shelter directory · {matches.length}</h2>
       <p>
         <a
@@ -357,7 +518,7 @@ export function Directory({ save }: { save: (a: any) => Promise<void> }) {
           </div>
         </form>
       )}
-      {msg && <p>{msg}</p>}
+
       <div className="scroll directory">
         <table>
           <thead>
@@ -568,6 +729,7 @@ function Share({ trip }: { trip: number }) {
   );
 }
 function Personal({ me }: { me: any }) {
+  const place = usePlace();
   const [d, D] = useState<any>(),
     [msg, M] = useState(""),
     [h, H] = useState(0);
@@ -631,14 +793,21 @@ function Personal({ me }: { me: any }) {
       ? d.site.need
       : d.person.cap;
   const recent = donor ? d.donations : d.trips;
+  const hubs = d.hubs
+    .map((name: string, i: number) => ({
+      name,
+      i,
+      km: place && d.hubLocations ? distance(place, d.hubLocations[i]) : null,
+    }))
+    .sort((a: any, b: any) => (a.km ?? 0) - (b.km ?? 0));
   return (
     <div className="personal">
       <header>
-        <Flame color="#ff914f" />
-        <strong>EmberAtlas</strong>
+        <Logo />
         <span className="divider" />
         {me.role}
         <div className="grow" />
+        <Locality />
         <Exit />
       </header>
       <article>
@@ -650,7 +819,9 @@ function Personal({ me }: { me: any }) {
               {shelter
                 ? d.site.ns
                   ? "DUSIB shelter #" + d.site.ns
-                  : "Sample shelter"
+                  : d.site.custom
+                    ? "Network shelter"
+                    : "Sample shelter"
                 : desc[roles.indexOf(me.role)]}
             </p>
           </div>
@@ -694,9 +865,10 @@ function Personal({ me }: { me: any }) {
                   <label>
                     Collection hub
                     <select value={h} onChange={(e) => H(+e.target.value)}>
-                      {d.hubs.map((n: string, i: number) => (
+                      {hubs.map(({ name: n, i, km }: any) => (
                         <option key={i} value={i}>
                           {n}
+                          {km !== null ? " · ~" + km.toFixed(1) + " km" : ""}
                         </option>
                       ))}
                     </select>
@@ -792,9 +964,13 @@ function Personal({ me }: { me: any }) {
                     <label>
                       Pick up from
                       <select value={h} onChange={(e) => H(+e.target.value)}>
-                        {d.hubs.map((n: string, i: number) => (
+                        {hubs.map(({ name: n, i, km }: any) => (
                           <option key={i} value={i}>
-                            {n} · {d.stocks[i]} available
+                            {n}
+                            {km !== null
+                              ? " · ~" + km.toFixed(1) + " km"
+                              : ""}{" "}
+                            · {d.stocks[i]} available
                           </option>
                         ))}
                       </select>

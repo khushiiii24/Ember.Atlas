@@ -1,0 +1,262 @@
+html:root {
+  --accent: var(--royal);
+  --bg: var(--ice);
+  --panel: #fff;
+  --line: #d7e4f1;
+  --muted: var(--slate);
+  color-scheme: light;
+  color: var(--ink);
+  background: var(--ice);
+}
+body .entrance {
+  background: linear-gradient(145deg, #aad7ff, #e7f6ff 50%, #c4e4ff);
+  color: var(--ink);
+}
+.entrance .brand {
+  color: var(--ink);
+  margin-bottom: 12px;
+  width: fit-content;
+}
+.entrance .return {
+  display: inline-block;
+  margin-bottom: 37px;
+  color: var(--royal);
+}
+.entrance .choices button,
+.entrance .auth,
+.personal .welcomeStrip,
+.app .metric {
+  background: #ffffffdf;
+  border-color: #d6e7f6;
+  color: var(--ink);
+  box-shadow: 0 8px 32px #27518909;
+}
+.entrance .auth {
+  box-shadow: 0 14px 55px #2a579522;
+}
+.choices button.chosen {
+  background: #e4f1ff !important;
+  border: 2px solid var(--royal) !important;
+}
+.choices svg,
+.eyebrow,
+.welcome h1 span,
+.link,
+a,
+.weather svg,
+.app .metric div svg,
+.chosen {
+  color: var(--royal);
+}
+.welcome h1,
+.auth h2,
+.heading h1,
+.welcomeStrip h1 {
+  font-family: var(--display);
+  letter-spacing: -0.026em;
+}
+.welcome h1 {
+  font-size: clamp(27px, 3.15vw, 45px);
+}
+.eyebrow {
+  font-family: var(--mono);
+}
+input:not([type="checkbox"]),
+select,
+.search,
+.search input:not([type="checkbox"]),
+.strategy,
+.option,
+.enroll {
+  background: #f4f9ff;
+  border-color: #c8d9ed;
+  color: var(--ink);
+}
+input,
+select,
+progress {
+  accent-color: var(--royal);
+}
+label,
+.app td,
+.app .metric div,
+.app td:first-child,
+header,
+.app header > svg,
+.bell,
+.btn,
+.neutral,
+.event small,
+.personal header {
+  color: var(--slate);
+}
+.btn,
+.strategy,
+.option {
+  border-color: #cfdeee;
+  background: white;
+}
+.btn.primary {
+  background: var(--royal);
+  border-color: var(--royal);
+  color: white;
+}
+.link:hover,
+.winterHome button:hover,
+.btn:hover {
+  filter: brightness(1.09);
+}
+.app main,
+.personal {
+  background: linear-gradient(#e1f1ff, var(--ice) 650px);
+  min-height: 100vh;
+}
+.app aside {
+  background: #fff;
+  color: var(--ink);
+}
+.app .nav {
+  color: var(--slate);
+}
+.app .nav:hover,
+tr:hover,
+.option:hover,
+.app .demo,
+.app .nav.selected,
+.app em,
+.app .profile b,
+.strategy.chosen {
+  background: #e5f1ff;
+  color: var(--royal);
+  border-color: var(--line);
+}
+.app .nav.selected {
+  font-weight: 670;
+}
+.app .atlasLogo,
+.personal .atlasLogo {
+  font-size: 16px;
+  letter-spacing: -0.5px;
+  color: var(--ink);
+}
+.app h6 {
+  color: #526986;
+}
+header {
+  background: #fafdffeb;
+}
+.app .orange,
+.app .status.orange,
+.personal .status.orange {
+  --c: var(--royal);
+}
+.app .red,
+.personal .red {
+  --c: #bf3a4a;
+}
+.app .green,
+.personal .green {
+  --c: #087455;
+}
+.app .blue {
+  --c: #1561b7;
+}
+.app .purple {
+  --c: #7654be;
+}
+.app .pin.orange,
+.app .legend .orange {
+  --c: #ff995f;
+}
+.app .pin.green,
+.app .legend .green {
+  --c: #39d6a0;
+}
+.app .pin.blue,
+.app .legend .blue {
+  --c: #61a6ff;
+}
+.app .pin.red,
+.app .legend .red {
+  --c: #ff7277;
+}
+.map {
+  color: white;
+}
+.map input {
+  accent-color: #60a4ef;
+}
+.app .metric div svg {
+  color: var(--c);
+}
+.app .metric:hover {
+  border-color: var(--royal);
+}
+.app th {
+  background: #eff6fc;
+  color: var(--slate);
+}
+.app article,
+.personal article,
+.entrance .auth,
+.dialog {
+  animation: reveal 0.42s ease backwards;
+}
+progress::-webkit-progress-bar {
+  background: #dce9f7;
+}
+output {
+  background: #d8f6ea;
+  color: #075b48;
+}
+.warn {
+  color: #b0263e;
+}
+.app .brand {
+  padding: 0 4px;
+}
+.app .profile {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 780px) {
+  .entrance .return {
+    margin-bottom: 18px;
+  }
+  .entrance .choices button {
+    padding: 12px;
+  }
+  .entrance .welcome h1 {
+    font-size: 30px;
+  }
+  .personal header {
+    gap: 4px;
+    font-size: 11px;
+  }
+  .personal .atlasLogo {
+    font-size: 13px;
+  }
+  .personal .atlasLogo svg {
+    width: 22px;
+  }
+  .personal .link svg {
+    display: none;
+  }
+}
+
+.app .toast {
+  color: var(--royal);
+}
+.app .layerlist label {
+  color: white;
+}
+.app .title:before {
+  color: var(--royal);
+}
+@media (max-width: 460px) {
+  .entrance .welcome h1 {
+    font-size: 26px;
+  }
+  .app .heading h1 {
+    font-size: 19px;
+  }
+}

@@ -1,3 +1,4 @@
+import { usePlace } from "./Daylight";
 import React, { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -9,13 +10,43 @@ export default function Streets({
   d: Data;
   pick: (k: string, i: number) => void;
 }) {
+  const place = usePlace();
   const box = useRef<HTMLDivElement>(null),
     [failed, F] = useState(false);
   useEffect(() => {
     const map = L.map(box.current!).fitBounds(
-      d.sites.map((s) => [s.lat, s.lng]),
+      [...d.sites, ...d.hubs].map((s) => [s.lat, s.lng]),
       { padding: [20, 20] },
     );
+    const network = map.getBounds();
+    if (place) {
+      map.setView([place.lat, place.lng], 12);
+      L.circleMarker([place.lat, place.lng], {
+        radius: 9,
+        fillOpacity: 1,
+        color: "white",
+        fillColor: "#284adb",
+      })
+        .addTo(map)
+        .bindTooltip("Selected area", { permanent: true });
+    }
+
+    const controls = new L.Control({ position: "bottomleft" });
+    controls.onAdd = () => {
+      const el = L.DomUtil.create("div", "focusMap");
+      L.DomEvent.disableClickPropagation(el);
+      const button = (title: string, fn: () => void) => {
+        const b = document.createElement("button");
+        b.textContent = title;
+        b.onclick = fn;
+        el.appendChild(b);
+      };
+      button("Network", () => map.fitBounds(network));
+      if (place)
+        button("My area", () => map.setView([place.lat, place.lng], 12));
+      return el;
+    };
+    controls.addTo(map);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution:
         '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -31,6 +62,8 @@ export default function Streets({
       key: string,
       i: number,
     ) {
+      const label = document.createElement("span");
+      label.textContent = text;
       L.circleMarker([lat, lng], {
         radius: 10,
         weight: 2,
@@ -38,7 +71,7 @@ export default function Streets({
         fillColor: color,
         fillOpacity: 1,
       })
-        .bindTooltip(text)
+        .bindTooltip(label)
         .on("click", () => pick(key, i))
         .addTo(map);
     }
@@ -82,7 +115,7 @@ export default function Streets({
       observer.disconnect();
       map.remove();
     };
-  }, [d.version]);
+  }, [d.version, place]);
   return (
     <div className="relative grow">
       <div ref={box} className="absolute inset-0" />

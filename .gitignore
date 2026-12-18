@@ -17,3 +17,7 @@ workspace.tmp
 *.pem
 *.pyc
 shelters.tmp
+!/public/winter-village.png
+!/landing.png
+!/public/alpine.png
+!/night.png
