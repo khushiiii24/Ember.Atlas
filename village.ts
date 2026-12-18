@@ -3,7 +3,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 const PI = Math.PI,
   snow = "#f8fcff",
   navy = "#102958",
-  blue = "#2156bf",
+  cobalt = "#144fc4",
   scarlet = "#ed452b",
   coal = "#172446";
 type Parent = T.Object3D;
@@ -92,9 +92,9 @@ function shade(
   canvas.width = canvas.height = 128;
   const ctx = canvas.getContext("2d")!,
     grad = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-  grad.addColorStop(0, "#224583");
-  grad.addColorStop(0.48, "#487ec2aa");
-  grad.addColorStop(1, "#599ce500");
+  grad.addColorStop(0, "#305189");
+  grad.addColorStop(0.48, "#598ccdaa");
+  grad.addColorStop(1, "#598ccd00");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 128, 128);
   const map = new T.CanvasTexture(canvas);
@@ -122,7 +122,7 @@ function pine(p: Parent, x: number, z: number, k: number) {
     mesh(
       g,
       new T.ConeGeometry(r, 1.65, 12),
-      i % 2 ? "#1e5370" : "#174563",
+      i % 2 ? "#163a78" : "#102958",
       0,
       1.36 + i * 0.65,
       0,
@@ -330,12 +330,12 @@ function snowman(p: Parent) {
   }
   const hat = group(head, 0, 0.55, 0);
   hat.rotation.z = -0.135;
-  ball(hat, blue, 0, 0.07, 0, 1.15, 1.024, 1.108);
+  ball(hat, cobalt, 0, 0.07, 0, 1.15, 1.024, 1.108);
   for (let n = 0; n < 60; n++) {
     const a = (n * Math.PI) / 30;
     const rib = ball(
       hat,
-      blue,
+      cobalt,
       Math.sin(a) * 1.115,
       0,
       Math.cos(a) * 1.078,
@@ -345,12 +345,12 @@ function snowman(p: Parent) {
     );
     rib.rotation.y = a;
   }
-  ball(hat, blue, 0, 0, 0, 1.2, 0.24, 1.17);
+  ball(hat, cobalt, 0, 0, 0, 1.2, 0.24, 1.17);
   for (let i = 0; i < 24; i++) {
     const a = (i * PI) / 12;
     tube(
       hat,
-      "#376bd1",
+      "#397bd3",
       0.022,
       [0.24, 0.45, 0.65, 0.88, 1.15].map((t) => [
         1.15 * Math.sin(a) * Math.cos(t),
@@ -381,13 +381,13 @@ function van(p: Parent) {
   g.scale.setScalar(0.768);
   shade(g, 0, 0, 5.6, 3.3, 0.8);
   box(g, navy, 0, 0.42, 0, 3.36, 0.29, 1.44);
-  box(g, blue, -1.16, 0.84, 0, 1.23, 0.76, 1.47, 0.16);
-  box(g, blue, -1.03, 1.39, 0, 0.94, 0.83, 1.4, 0.14);
+  box(g, "#144fc4", -1.16, 0.84, 0, 1.23, 0.76, 1.47, 0.16);
+  box(g, "#144fc4", -1.03, 1.39, 0, 0.94, 0.83, 1.4, 0.14);
   box(g, "#a6e3ff", -1.078, 1.393, 0, 0.685, 0.505, 1.427, 0.08);
   box(g, "#8ccaff", -1.51, 1.39, 0, 0.053, 0.51, 1.15, 0.024);
   box(g, snow, -1, 1.82, 0, 1.04, 0.133, 1.45, 0.07);
   box(g, "#e9f7ff", 0.648, 1.27, 0, 2.19, 1.64, 1.58, 0.128);
-  box(g, blue, 0.648, 0.699, 0, 2.195, 0.235, 1.591);
+  box(g, "#144fc4", 0.648, 0.699, 0, 2.195, 0.235, 1.591);
   box(g, snow, 0.648, 2.09, 0, 2.19, 0.108, 1.58);
   box(g, navy, -1.78, 0.53, 0, 0.175, 0.187, 1.56);
   for (const side of [-1, 1]) {
@@ -412,7 +412,7 @@ function van(p: Parent) {
         side * 0.705,
       );
       tire.rotation.x = PI / 2;
-      ball(g, "#8ea9cb", x, 0.38, side * 0.84, 0.218, 0.218, 0.043);
+      ball(g, "#598ccd", x, 0.38, side * 0.84, 0.218, 0.218, 0.043);
       ball(g, navy, x, 0.38, side * 0.878, 0.089, 0.089, 0.028);
     }
   }
@@ -422,7 +422,11 @@ function van(p: Parent) {
       -i * 0.735;
   return g;
 }
-export function mount(canvas: HTMLCanvasElement, still: boolean) {
+export function mount(
+  canvas: HTMLCanvasElement,
+  still: boolean,
+  look: (i: number) => void,
+) {
   const renderer = new T.WebGLRenderer({
     canvas,
     alpha: true,
@@ -439,7 +443,7 @@ export function mount(canvas: HTMLCanvasElement, still: boolean) {
     camera = new T.OrthographicCamera(-5.5, 5.5, 6.6, -1.15, 0.1, 100);
   camera.position.set(0, 5.2, 22);
   camera.lookAt(0, 0, 0);
-  scene.add(new T.HemisphereLight(0xf0faff, 0x9abbef, 1.86));
+  scene.add(new T.HemisphereLight(0xf0faff, 0xa6c8c1, 1.86));
   const sun = new T.DirectionalLight(0xfff1d4, 2.07);
   sun.position.set(-7, 9, 4);
   scene.add(sun);
@@ -451,9 +455,47 @@ export function mount(canvas: HTMLCanvasElement, still: boolean) {
   pine(world, 0.97, -3.51, 1.04);
   pine(world, 3.14, -4.95, 0.75);
   pine(world, -3.72, -2.8, 0.67);
-  igloo(world);
-  const head = snowman(world),
+  const shelter = group(world),
+    donor = group(world);
+  igloo(shelter);
+  const head = snowman(donor),
     truck = van(world);
+  const subjects = [donor, shelter, truck];
+  const ray = new T.Raycaster();
+  function hit(e: MouseEvent) {
+    const rect = canvas.getBoundingClientRect();
+    ray.setFromCamera(
+      new T.Vector2(
+        (2 * (e.clientX - rect.left)) / rect.width - 1,
+        1 - (2 * (e.clientY - rect.top)) / rect.height,
+      ),
+      camera,
+    );
+    const intersection = ray
+      .intersectObjects(
+        subjects.filter((s) => s.visible),
+        true,
+      )
+      .find(
+        ({ object }) =>
+          object instanceof T.Mesh &&
+          !(object.geometry instanceof T.PlaneGeometry),
+      );
+    if (!intersection) return -1;
+    let node = intersection.object;
+    while (node.parent && node.parent !== world) node = node.parent;
+    return subjects.findIndex((s) => s === node);
+  }
+  function choose(e: MouseEvent) {
+    const i = hit(e);
+    if (i >= 0) look(i === Number(canvas.dataset.focus) ? -1 : i);
+  }
+  function hover(e: PointerEvent) {
+    if (e.pointerType === "mouse")
+      canvas.style.cursor = hit(e) >= 0 ? "pointer" : "";
+  }
+  canvas.addEventListener("click", choose);
+  canvas.addEventListener("pointermove", hover);
   for (const [x, z, r] of [
     [-3.28, 1.25, 0.3],
     [-3.68, 1.15, 0.14],
@@ -479,15 +521,36 @@ export function mount(canvas: HTMLCanvasElement, still: boolean) {
     ([e]) => (visible = e.isIntersecting),
   );
   observer.observe(canvas);
+  let paused = false;
+  const updates = new MutationObserver(() => {
+    if (paused) draw(0);
+  });
+  updates.observe(canvas, {
+    attributes: true,
+    attributeFilter: ["data-focus"],
+  });
   function draw(t: number) {
-    if (!still) raf = requestAnimationFrame(draw);
+    if (!still && !paused) raf = requestAnimationFrame(draw);
     if (!visible || (t && t - prev < 40)) return;
     // Let the lightweight snow layer carry the animation on software renderers.
     if (prev && t - prev > 170 && ++slowFrames >= 4) {
       cancelAnimationFrame(raf);
-      return;
+      paused = true;
     }
     prev = t;
+    const focus = Number(canvas.dataset.focus ?? -1);
+    const [zoom, x, y] = [
+      [1.08, -1.38, 0.14],
+      [1.47, 2.55, -0.8],
+      [2.08, 3.25, -2.32],
+    ][focus] ?? [1, 0, 0];
+    for (const child of world.children)
+      child.visible = focus < 0 || child === subjects[focus];
+    const ease = paused ? 1 : 0.23;
+    camera.zoom += (zoom - camera.zoom) * ease;
+    camera.position.x += (x - camera.position.x) * ease;
+    camera.position.y += (5.2 + y - camera.position.y) * ease;
+    camera.updateProjectionMatrix();
     world.rotation.y += (tx - world.rotation.y) * 0.075;
     head.rotation.z = still ? 0 : 0.041 * Math.sin(t * 0.0013);
     head.rotation.x += (ty - head.rotation.x) * 0.06;
@@ -498,6 +561,10 @@ export function mount(canvas: HTMLCanvasElement, still: boolean) {
   draw(0);
   return () => {
     resize.disconnect();
+    canvas.removeEventListener("click", choose);
+    canvas.removeEventListener("pointermove", hover);
+    canvas.style.cursor = "";
+    updates.disconnect();
     observer.disconnect();
     cancelAnimationFrame(raf);
     window.removeEventListener("pointermove", pointer);

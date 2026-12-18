@@ -1,3 +1,5 @@
+import { MyImpact } from "./Relief";
+import { Valley } from "./Field";
 import { Daylight, Locality, usePlace } from "./Daylight";
 import { distance } from "./model";
 import {
@@ -25,7 +27,59 @@ import {
 import L from "leaflet";
 import "./portal.css";
 const roles = ["NGO", "Donor", "Shelter", "Volunteer"];
+const roleStories = [
+  [
+    "Bring the team",
+    "together.",
+    "Review shortages",
+    "Plan pickups",
+    "Track handovers",
+  ],
+  [
+    "Give a little",
+    "warmth.",
+    "Choose a hub",
+    "Pledge supplies",
+    "Track your gift",
+  ],
+  [
+    "A warm place",
+    "to stay.",
+    "Report needs",
+    "Flag urgency",
+    "Confirm receipt",
+  ],
+  [
+    "Take warmth",
+    "on the road.",
+    "Choose a pickup",
+    "Share your route",
+    "Verify delivery",
+  ],
+];
 const icons = [Warehouse, HeartHandshake, House, Truck];
+const roleTips = [
+  [
+    "See which shelters need blankets most urgently.",
+    "Match a driver and a supply hub to each request.",
+    "Check which deliveries are awaiting confirmation.",
+  ],
+  [
+    "Pick a collection point for your drop-off.",
+    "Tell the hub how many blankets you can bring.",
+    "Follow your blankets from allocation to delivery.",
+  ],
+  [
+    "Tell coordinators how many more blankets you need.",
+    "Mark time-sensitive requests as urgent.",
+    "Give your handover code to the arriving volunteer.",
+  ],
+  [
+    "Choose a pickup that fits your carrying capacity.",
+    "Share your location during a run and stop at any time.",
+    "Use the shelter’s code to confirm the handover.",
+  ],
+];
 const desc = [
   "Coordinate supplies, people and deliveries.",
   "Pledge blankets and track drop-offs.",
@@ -100,6 +154,9 @@ export function Gate({ children }: { children: React.ReactNode }) {
     [setup, S] = useState(false),
     [error, E] = useState("");
   const [showPassword, show] = useState(false);
+  const story = roleStories[roles.indexOf(role)];
+  const [tip, setTip] = useState(-1);
+  const [length, measure] = useState(0);
   const [entering, enter] = useState(location.hash === "#account");
   const [signingIn, login] = useState(false);
   useEffect(() => {
@@ -171,11 +228,26 @@ export function Gate({ children }: { children: React.ReactNode }) {
           <div>
             <Snowflake size={15} /> Winter relief network
           </div>
-          <h1>
-            Warmth starts
+          <h1 key={role}>
+            {story[0]}
             <br />
-            with you.
+            <em>{story[1]}</em>
           </h1>
+          <ol key={role + "-path"} className="rolePath" aria-live="polite">
+            {story.slice(2).map((task, i) => (
+              <li key={task}>
+                <button
+                  type="button"
+                  aria-pressed={tip === i}
+                  aria-controls="roleHelp"
+                  onClick={() => setTip(tip === i ? -1 : i)}
+                >
+                  <b>{i + 1}</b>
+                  {task}
+                </button>
+              </li>
+            ))}
+          </ol>
         </div>
         <section className="auth">
           <div className="snowLabel">
@@ -188,10 +260,12 @@ export function Gate({ children }: { children: React.ReactNode }) {
                 : "Create account"
               : "Welcome back"}
           </h2>
-          <p>
-            {signup && role === "NGO"
-              ? "Create your coordinator account to manage relief."
-              : desc[roles.indexOf(role)]}
+          <p id="roleHelp" aria-live="polite">
+            {tip >= 0
+              ? roleTips[roles.indexOf(role)][tip]
+              : signup && role === "NGO"
+                ? "Create your coordinator account to manage relief."
+                : desc[roles.indexOf(role)]}
           </p>
           <div className="choices">
             {roles.map((r, i) => {
@@ -199,9 +273,11 @@ export function Gate({ children }: { children: React.ReactNode }) {
               return (
                 <button
                   key={r}
+                  aria-pressed={r === role}
                   className={r === role ? "chosen" : ""}
                   onClick={() => {
                     show(false);
+                    setTip(-1);
                     R(r);
                     A(r === "NGO" ? setup : !signingIn);
                     E("");
@@ -254,6 +330,7 @@ export function Gate({ children }: { children: React.ReactNode }) {
                 <KeyRound size={17} />
                 <input
                   name="password"
+                  onChange={(e) => measure(e.currentTarget.value.length)}
                   type={showPassword ? "text" : "password"}
                   placeholder="At least 10 characters"
                   minLength={10}
@@ -269,6 +346,14 @@ export function Gate({ children }: { children: React.ReactNode }) {
                 </button>
               </span>
             </label>
+            {signup && length > 0 && (
+              <div className="passCount" aria-live="polite">
+                <progress value={Math.min(length, 10)} max={10} />
+                {length >= 10
+                  ? "Minimum length met"
+                  : 10 - length + " more characters needed"}
+              </div>
+            )}
             {signup && ["Volunteer", "Shelter"].includes(role) && (
               <label>
                 One-time invitation from NGO
@@ -812,6 +897,7 @@ function Personal({ me }: { me: any }) {
       </header>
       <article>
         <div className="welcomeStrip">
+          <Valley />
           <div>
             <div className="eyebrow">{me.role.toUpperCase()} DASHBOARD</div>
             <h1>{shelter ? d.site.name : "Welcome, " + me.name}</h1>
@@ -836,6 +922,7 @@ function Personal({ me }: { me: any }) {
             </p>
           </div>
         </div>
+        <MyImpact d={d} role={me.role} />
         {msg && <output>{msg}</output>}
         <div className="portalsplit">
           <section className="pad">

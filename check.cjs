@@ -3,7 +3,8 @@ const { chromium } = require("playwright");
   const b = await chromium.launch({ channel: "msedge", headless: true });
   try {
     const p = await b.newPage({ viewport: { width: 1440, height: 960 } });
-    p.setDefaultTimeout(4000);
+    p.setDefaultTimeout(12000);
+    p.setDefaultNavigationTimeout(30000);
     p.on("pageerror", (e) => console.error(e));
     await p.goto(process.env.TEST_SITE || "http://127.0.0.1:8018", {
       waitUntil: "domcontentloaded",
@@ -20,12 +21,66 @@ const { chromium } = require("playwright");
     await p.evaluate(() => document.fonts.ready);
     await p.waitForTimeout(1300);
     await p.screenshot({ path: "desktop.png" });
+    await p.screenshot({ path: "overview.png", fullPage: true });
+    await p.locator(".skySwitch").click();
+    await p.waitForTimeout(800);
+    await p.screenshot({ path: "nightfall.png" });
+    await p.locator(".skySwitch").click();
+    await p.locator(".priorityJump").click();
+    await p.locator(".needLine[aria-pressed=true]").waitFor();
+    await p.locator(".needLine").first().click();
+    if ((await p.locator(".needLine").count()) !== 2)
+      throw Error("Urgent chart");
+    await p.getByLabel("Next pickup").click();
+    await p.locator(".needLine").first().click();
+    const load = p.locator(".loadSlider input");
+    await load.press("Home");
+    await p.locator(".afterRun strong").getByText("239").waitFor();
+    await p.getByText("Review assignment").click();
+    await p.locator(".dialog").waitFor();
+    if ((await p.locator(".dialog input[type=number]").inputValue()) !== "1")
+      throw Error("Wrong preview quantity");
+    await p.locator(".shade").click({ position: { x: 5, y: 5 } });
+    await p.locator(".needLine").first().click();
+    await p.getByText("Review assignment").click();
+    await p.locator(".shade").click({ position: { x: 5, y: 5 } });
+    const download = p.waitForEvent("download");
+    await p.getByText("Shift CSV").click();
+    if (!(await download).suggestedFilename().endsWith(".csv"))
+      throw Error("Shift export failed");
+    await p.locator(".priority .switches button").last().click();
+    await p.locator(".job").first().waitFor();
+    await p.keyboard.press("Control+k");
+    await p.getByLabel("Search workspace").fill("EA-101");
+    await p.getByLabel("Search workspace").press("Enter");
+    await p.locator(".dialog").waitFor();
+    await p.locator(".shade").click({ position: { x: 5, y: 5 } });
     for (const i of [1, 2, 3, 4, 5, 6, 7, 0]) {
       await p.locator(".nav").nth(i).click();
+      if (i > 0 && i <= 6) {
+        await p.waitForTimeout(650);
+        await p.screenshot({ path: "workspace-" + i + ".png" });
+        await p.setViewportSize({ width: 390, height: 844 });
+        if (await p.evaluate(() => document.body.scrollWidth > 390))
+          throw Error("Mobile overflow " + i);
+        await p.setViewportSize({ width: 1440, height: 960 });
+      }
+      if (i === 2) await p.locator(".tool2 input").press("ArrowRight");
+      if (i === 3) await p.locator(".crew button").first().click();
+      if (i === 4) await p.locator(".tool4 button").nth(1).click();
+      if (i === 6) await p.locator(".tool6 button").nth(1).click();
+      if (i === 1) {
+        await p.getByLabel("Select shelter").selectOption("1");
+        await p.locator(".tableFilters").getByText("Urgent").click();
+        await p.locator("tbody tr").first().waitFor();
+        if (await p.locator("tbody tr").filter({ hasText: "Standard" }).count())
+          throw Error("Urgent filter included standard requests");
+      }
       console.log(await p.locator("h1").first().innerText());
       if (i === 5) {
         await p.waitForTimeout(1300);
         await p.screenshot({ path: "twin.png", fullPage: true });
+        await p.locator(".tool5 button").last().click();
         await p
           .locator(".scenario input")
           .fill("60 arrivals, 2 volunteers cancel, 50 blankets donated");

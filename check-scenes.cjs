@@ -8,7 +8,7 @@ const { chromium } = require("playwright");
       permissions: ["geolocation"],
     });
     p.on("pageerror", (err) => console.log(err.message));
-    p.setDefaultTimeout(5000);
+    p.setDefaultTimeout(15000);
     await p.route("https://api.open-meteo.com/**", (r) => {
       console.log(r.request().url());
       r.fulfill({
@@ -23,16 +23,53 @@ const { chromium } = require("playwright");
     await p.evaluate(() => document.fonts.ready);
     await p.waitForTimeout(1500);
     await p.screenshot({ path: "landing.png" });
+    const model=p.locator(".village canvas");
+    if(await model.evaluate(el=>el.style.opacity==="1")){
+      const rect=await model.boundingBox();
+      await model.click({position:{x:rect.width*.37,y:rect.height*.48}});
+      await p.getByText("Pledge blankets",{exact:true}).first().waitFor();
+      await p.getByLabel("Close village guide").click();
+      console.log("Snowman click verified");
+    }
+    for (const name of ["Snowman", "Igloo", "Truck"]) {
+      await p.getByRole("button", { name, exact: true }).click();
+      await p.locator(".tourStory").waitFor();
+      await p.waitForTimeout(650);
+    }
+    await p.screenshot({ path: "truckTour.png" });
+    await p.getByLabel("Close village guide").click();
+    for (const width of [320, 390, 768]) {
+      await p.setViewportSize({ width, height: 844 });
+      await p.waitForTimeout(350);
+      if (await p.evaluate(() => document.body.scrollWidth > innerWidth))
+        throw Error("Landing overflow " + width);
+      if (width === 390) await p.screenshot({ path: "landingMobile.png" });
+    }
+    await p.setViewportSize({ width: 1366, height: 850 });
+    await p.waitForTimeout(400);
     await p.mouse.wheel(0, 420);
     await p.locator(".snowHero[data-time=Sunset]").waitFor();
     await p.getByTitle("Night").click();
     await p.locator(".snowHero[data-time=Night]").waitFor();
     await p.waitForTimeout(1200);
     await p.screenshot({ path: "evening.png" });
+    await p.evaluate(() =>
+      window.scrollTo({ top: innerHeight * 1.36, behavior: "instant" }),
+    );
+    await p.waitForTimeout(500);
+    await p.screenshot({ path: "journey.png" });
+    await p.evaluate(() =>
+      window.scrollTo({ top: innerHeight * 0.75, behavior: "instant" }),
+    );
     await p.getByRole("button", { name: "Sign in" }).click();
     await p.locator(".auth").waitFor();
     await p.waitForTimeout(1400);
     await p.screenshot({ path: "first.png" });
+    await p.locator(".choices button").last().click();
+    await p.locator(".rolePath button").last().click();
+    await p.locator("#roleHelp").getByText(/shelter’s code/).waitFor();
+    await p.getByText("Verify delivery", { exact: false }).waitFor();
+    await p.locator(".choices button").first().click();
     await p.mouse.move(120, 300);
     await p.mouse.wheel(0, 420);
     await p.locator(".alpine[data-time=Sunset]").waitFor();

@@ -1,3 +1,4 @@
+import { Mission } from "./Relief";
 import { Locality, usePlace } from "./Daylight";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -64,6 +65,11 @@ import "./style.css";
 import { Journey, Logo } from "./Winter";
 import "./theme.css";
 import "./daylight.css";
+import "./expedition.css";
+import { FieldBoard, Valley } from "./Field";
+import { Jump, Tools } from "./Workspace";
+import "./workspace.css";
+import "./hearth.css";
 const pages = [
   "Overview",
   "Shelters",
@@ -109,38 +115,16 @@ const kinds: any = {
   delivery: [CircleCheck, "green"],
   person: [UserPlus, "purple"],
 };
-function Spark({ i }: { i: number }) {
-  const points = [
-    "0,32 10,25 18,28 28,18 38,20 47,11 58,17 68,15 78,5 88,10 99,2",
-    "0,26 9,29 20,16 30,22 39,13 49,17 59,9 69,17 78,19 89,9 99,12",
-    "0,32 11,25 20,27 30,16 40,22 49,17 60,19 70,8 80,10 90,4 99,7",
-    "0,30 9,20 19,25 28,16 37,18 49,9 60,15 70,11 80,13 90,4 99,2",
-  ][i];
-  return (
-    <svg className="spark" viewBox="-1 -2 102 47">
-      <title>Illustrative demo trend</title>
-      <defs>
-        <linearGradient id={"g" + i} x2="0" y2="1">
-          <stop stopColor="currentColor" stopOpacity=".31" />
-          <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <polygon points={"0,44 " + points + " 99,44"} fill={"url(#g" + i + ")"} />
-      <polyline
-        points={points}
-        stroke="currentColor"
-        strokeWidth="2.1"
-        strokeLinejoin="round"
-        fill="none"
-      />
-    </svg>
-  );
-}
 function App() {
   const place = usePlace();
   useEffect(() => {
     if (place) street(true);
   }, [place]);
+  const [night, setNight] = useState(false);
+  const [spotlight, showRequest] = useState<{ id: number } | null>(null);
+  const [filter, setFilter] = useState("All");
+  const [syncIssue, issue] = useState(false);
+  const [retry, reload] = useState(0);
   const [streets, street] = useState(!!place),
     [prompt, Prompt] = useState(""),
     [hint, Hint] = useState("");
@@ -204,15 +188,21 @@ function App() {
     }
     const poll = () =>
       api("/api")
-        .then((r) => r.json())
+        .then((r) => {
+          if (!r.ok) throw Error("Unavailable");
+          return r.json();
+        })
         .then((x) => {
           D((prev) => (prev && prev.version >= x.version ? prev : x));
           O(false);
-          return sync(x);
+          return sync(x)
+            .then(() => issue(false))
+            .catch(() => issue(true));
         })
         .catch(() => O(true));
     poll();
     const int = setInterval(poll, 3000);
+    window.addEventListener("online", poll);
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         M("");
@@ -223,10 +213,11 @@ function App() {
     window.addEventListener("keydown", key);
     return () => {
       clearInterval(int);
+      window.removeEventListener("online", poll);
 
       window.removeEventListener("keydown", key);
     };
-  }, []);
+  }, [retry]);
   useEffect(() => {
     if (step >= 0 && step < 4) {
       const timer = setTimeout(() => Y(step + 1), 1900);
@@ -277,7 +268,9 @@ function App() {
     );
   }
   function go(n: number) {
+    showRequest(null);
     G(n);
+    setFilter("All");
     B(false);
     M("");
     Q("");
@@ -401,7 +394,7 @@ function App() {
             s.name,
             s.need,
             s.urgent ? "Urgent" : "Standard",
-            age(s.updated),
+            s.updated ? age(s.updated) : "Never",
             Date.now() - s.updated > 86400000 ? "Verify" : "Fresh",
           ])
         : n === 2
@@ -428,12 +421,32 @@ function App() {
                 t.q,
                 t.status,
               ]);
+    const choices = [
+      [],
+      ["Urgent", "Verify", "Fresh"],
+      ["In stock", "Empty"],
+      ["Available", "On delivery", "Offline"],
+      ["Assigned", "In transit", "Delivered", "Cancelled"],
+    ][n];
+    const shown = rows
+      .map((r, i) => ({ r, i }))
+      .reverse()
+      .filter(({ r, i }) =>
+        n
+          ? r.join(" ").toLowerCase().includes(query.toLowerCase()) &&
+            (filter === "All" ||
+              (n === 2
+                ? filter === "Empty"
+                  ? r[1] === 0
+                  : r[1] > 0
+                : r.includes(filter)))
+          : active(data.trips[i]),
+      );
     return (
       <section>
         <div className="sectionhead">
           <h2>
-            {n ? pages[n] : "Active deliveries"}{" "}
-            <em>{n ? rows.length : busy.length}</em>
+            {n ? pages[n] : "Active deliveries"} <em>{shown.length}</em>
           </h2>
           {n ? (
             <div className="search">
@@ -450,6 +463,20 @@ function App() {
             </button>
           )}
         </div>
+        {!!n && (
+          <div className="switches tableFilters">
+            {["All", ...choices].map((v) => (
+              <button
+                key={v}
+                aria-pressed={filter === v}
+                onClick={() => setFilter(v)}
+              >
+                {v}
+              </button>
+            ))}
+          </div>
+        )}
+        {!shown.length && <p className="pad">No matching records.</p>}
         <div className="scroll">
           <table>
             <thead>
@@ -461,45 +488,37 @@ function App() {
               </tr>
             </thead>
             <tbody>
-              {rows
-                .map((r, i) => ({ r, i }))
-                .reverse()
-                .filter(({ r, i }) =>
-                  n
-                    ? r.join(" ").toLowerCase().includes(query.toLowerCase())
-                    : active(data.trips[i]),
-                )
-                .map(({ r, i }) => (
-                  <tr key={i} onClick={() => pick(pages[n || 4], i)}>
-                    {r.map((v, j) => (
-                      <td key={j}>
-                        {j === r.length - 1 && n !== 2 ? (
-                          <span
-                            className={
-                              "status " +
-                              (["Delivered", "Available", "Fresh"].includes(v)
-                                ? "green"
-                                : ["Verify", "Cancelled"].includes(v)
-                                  ? "red"
-                                  : v === "In transit"
-                                    ? "blue"
-                                    : "orange")
-                            }
-                          >
-                            {v}
-                          </span>
-                        ) : (
-                          v
-                        )}
-                      </td>
-                    ))}
-                    <td>
-                      <button title="Details">
-                        <ChevronRight size={16} />
-                      </button>
+              {shown.map(({ r, i }) => (
+                <tr key={i} onClick={() => pick(pages[n || 4], i)}>
+                  {r.map((v, j) => (
+                    <td key={j}>
+                      {j === r.length - 1 && n !== 2 ? (
+                        <span
+                          className={
+                            "status " +
+                            (["Delivered", "Available", "Fresh"].includes(v)
+                              ? "green"
+                              : ["Verify", "Cancelled"].includes(v)
+                                ? "red"
+                                : v === "In transit"
+                                  ? "blue"
+                                  : "orange")
+                          }
+                        >
+                          {v}
+                        </span>
+                      ) : (
+                        v
+                      )}
                     </td>
-                  </tr>
-                ))}
+                  ))}
+                  <td>
+                    <button title="Details">
+                      <ChevronRight size={16} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
@@ -531,6 +550,10 @@ function App() {
     </label>
   );
   const assign = (r: any) => open("assign", 0, { ...r });
+  const priority = d.sites
+    .map((s, id) => ({ ...s, id }))
+    .filter((s) => s.urgent && s.need > 0)
+    .sort((a, b) => b.need - a.need)[0];
   const summaries = [
     "Coordinate winter relief across your network.",
     "Track open blanket requests and verify older reports.",
@@ -551,6 +574,7 @@ function App() {
         <div className="brand">
           <Logo />
         </div>
+        <Jump d={d} pages={pages} go={go} pick={pick} />
         {pages.map((p, i) => {
           const Icon = icons[i];
           return (
@@ -565,6 +589,7 @@ function App() {
                 </h6>
               )}
               <button
+                aria-current={page === i ? "page" : undefined}
                 className={"nav " + (page === i ? "selected" : "")}
                 onClick={() => go(i)}
               >
@@ -605,14 +630,36 @@ function App() {
           <Exit />
         </header>
         <Journey key={page} />
-        <article key={page}>
+        <article key={page} className={"field page" + page}>
           {pending > 0 && (
             <div className="status orange">
               {pending} handover(s) queued · awaiting reconnection
             </div>
           )}
-          <div className="heading row">
+          {(offline || syncIssue) && (
+            <div className="row alertStrip" role="status">
+              {offline
+                ? "Connection lost. Showing the last saved data."
+                : "Handover sync interrupted. Check browser storage."}
+              <button className="link" onClick={() => reload((x) => x + 1)}>
+                Retry now
+              </button>
+            </div>
+          )}
+          <div className={"heading row" + (night ? " dusk" : "")}>
+            <Valley page={page} />
+            <button
+              className="skySwitch"
+              aria-pressed={night}
+              onClick={() => setNight(!night)}
+            >
+              {night ? "Sunset" : "Nightfall"}
+            </button>
             <div>
+              <div className="eyebrow">
+                <Snowflake size={14} /> EmberAtlas ·{" "}
+                {page === 5 || page === 6 ? "Planning" : "Winter relief"}
+              </div>
               <div className="title">
                 <h1>{page === 0 ? "Operations overview" : pages[page]}</h1>
                 {page === 0 && (
@@ -622,7 +669,18 @@ function App() {
                   </span>
                 )}
               </div>
-              <p>{summaries[page]}</p>
+              {page === 0 && priority ? (
+                <button
+                  className="priorityJump"
+                  onClick={() => showRequest({ id: priority.id })}
+                >
+                  <b>Urgent</b>
+                  {priority.name} needs {priority.need} blankets{" "}
+                  <ArrowRight size={16} />
+                </button>
+              ) : (
+                <p>{summaries[page]}</p>
+              )}
             </div>
             <div className="buttons">
               {page === 0 && (
@@ -667,6 +725,29 @@ function App() {
               )}
             </div>
           </div>
+          {page > 0 && page <= 6 && (
+            <Tools
+              d={page === 5 ? snapshot || d : d}
+              page={page}
+              pick={pick}
+              mode={mode}
+              change={H}
+              min={minimum}
+              filter={(v) => {
+                setFilter(v);
+                Q("");
+              }}
+              preset={(a, l, b, h) => {
+                Y(-1);
+                U(a);
+                L(l);
+                J(b);
+                C(h);
+                Prompt("");
+                Hint("");
+              }}
+            />
+          )}
           {page === 0 && (
             <>
               <div className="metrics">
@@ -694,7 +775,6 @@ function App() {
                         ],
                       )}
                     </b>
-                    <Spark i={i} />
                     <p>
                       {
                         [
@@ -709,7 +789,14 @@ function App() {
                   </button>
                 ))}
               </div>
-              <div className="split">
+              <FieldBoard
+                spotlight={spotlight}
+                d={d}
+                live={live}
+                pick={pick}
+                assign={assign}
+              />
+              <div className="split" id="field1">
                 <section className={"mapcard " + (wide ? "wide" : "")}>
                   <div className="sectionhead">
                     <h2>Relief map</h2>
@@ -732,17 +819,18 @@ function App() {
                     />
                   )}
                 </section>
-                <section className="activity">
-                  <div className="sectionhead">
-                    <h2>Recent activity</h2>
-                    <button className="link" onClick={() => go(7)}>
-                      View all <ArrowRight />
-                    </button>
-                  </div>
-                  {feed()}
-                </section>
+                <Mission d={d} go={go} pick={pick} />
               </div>
-              {table(0)}
+              <div id="field2">{table(0)}</div>
+              <section className="activity" id="field3">
+                <div className="sectionhead">
+                  <h2>Recent activity</h2>
+                  <button className="link" onClick={() => go(7)}>
+                    View all <ArrowRight />
+                  </button>
+                </div>
+                {feed()}
+              </section>
             </>
           )}
           {page > 0 && page < 5 && (
@@ -942,7 +1030,7 @@ function App() {
                             " 100 " +
                             ((r.s + 0.5) / lab.sites.length) * 100
                           }
-                          stroke={["#62adff", "#ff9148", "#39d6a0"][r.h % 3]}
+                          stroke={["#24897d", "#dd673d", "#163e3c"][r.h % 3]}
                           strokeDasharray="7 4"
                           fill="none"
                           vectorEffect="non-scaling-stroke"

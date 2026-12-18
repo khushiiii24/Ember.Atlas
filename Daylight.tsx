@@ -282,6 +282,12 @@ export function Daylight({ login = false }: { login?: boolean }) {
     el.style.setProperty("--gold", String(gold));
     el.style.setProperty("--morning", String(Math.max(0, 1 - value / 35)));
     el.dataset.time = names[stage];
+    const home = el.closest<HTMLElement>(".winterHome");
+    if (home) {
+      home.dataset.time = names[stage];
+      home.style.setProperty("--dusk", String(gold));
+      home.style.setProperty("--dark", String(night));
+    }
   }, [value]);
   function jump(n: number) {
     V(n);

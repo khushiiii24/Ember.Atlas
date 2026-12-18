@@ -19,5 +19,12 @@ workspace.tmp
 shelters.tmp
 !/public/winter-village.png
 !/landing.png
+!/truckTour.png
+!/landingMobile.png
+!/entryMobile.png
 !/public/alpine.png
 !/night.png
+!/journey.png
+!/overview.png
+!/nightfall.png
+!/workspace-[1-6].png
