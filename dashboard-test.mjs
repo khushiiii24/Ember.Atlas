@@ -1,0 +1,105 @@
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+process.env.DB=':memory:'
+process.env.PORT='5194'
+const {server}=await import('./server.mjs')
+const browser=await chromium.launch({channel:'msedge',args:['--enable-unsafe-swiftshader']})
+try{
+const ctx=await browser.newContext({viewport:{width:1280,height:855}});const p=await ctx.newPage()
+p.setDefaultTimeout(6000)
+p.on('pageerror',console.error);p.on('console',msg=>{if(msg.type()==='error')console.log(msg.text().slice(0,180))})
+for(const dest of ['centres','missions','requests','manage']){
+ await p.goto('http://127.0.0.1:5194/#'+dest)
+ await p.waitForTimeout(950)
+ await p.screenshot({path:dest+'.jpg'})
+ await p.locator('.layers button').nth(2).click()
+ await p.waitForSelector('#track')
+ await p.locator('.pin').first().click()
+ await p.getByText('Rohini',{exact:true}).last().waitFor({state:'attached'})
+ await p.setViewportSize({width:390,height:844})
+ await p.waitForTimeout(350)
+ assert.equal(await p.evaluate(()=>document.body.scrollWidth),390)
+ if(dest==='manage')await p.screenshot({path:'board-mobile.jpg'})
+ await p.setViewportSize({width:1280,height:855})
+}
+
+await p.locator('.frost').click()
+await p.getByText('After transfers').click()
+await p.locator('.storm').screenshot({path:'simulation.jpg'})
+await p.getByText('Check Delhi weather').click()
+await p.waitForTimeout(8200)
+console.log(await p.innerText('#forecast'))
+await p.keyboard.press('Escape')
+await p.locator('.layers button').nth(2).click()
+await p.getByText('Street map',{exact:true}).click()
+await p.waitForFunction(()=>document.querySelector('.leaflet-tile-loaded') || document.querySelector('#streets[hidden]'),null,{timeout:15000})
+console.log('Street tiles',await p.locator('.leaflet-tile-loaded').count(),await p.innerText('#roadStatus'))
+if(await p.locator('.leaflet-tile-loaded').count())await p.locator('.atlas').screenshot({path:'streets.jpg'})
+if(await p.getByText('Diagram',{exact:true}).count())await p.getByText('Diagram',{exact:true}).click()
+await p.locator('.summit .primary').click()
+await p.locator('dialog .primary').click()
+await p.locator('dialog').waitFor({state:'hidden'})
+await p.locator('.layers button').nth(2).click()
+await p.getByText('Claim transfer',{exact:true}).first().click()
+
+await p.getByText('Show QR',{exact:true}).first().click()
+await p.waitForSelector('#saveQR[href]')
+const png=await p.locator('#qr').evaluate(c=>c.toDataURL().split(',')[1])
+await p.keyboard.press('Escape')
+await p.locator('nav a[href="#missions"]').click()
+await p.waitForTimeout(550);await p.getByText('Confirm pickup').first().evaluate(el=>el.scrollIntoView({block:'center'}));await p.waitForTimeout(400);
+
+await p.getByText('Confirm pickup').first().click()
+let data=await (await p.request.get('http://127.0.0.1:5194/api')).json()
+
+await p.locator('input[type=file]').setInputFiles({name:'code.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')})
+await p.waitForFunction(()=>document.querySelector('[name=code]').value.length===4)
+assert.equal(await p.inputValue('[name=code]'),data.jobs.find(j=>j.user).pick)
+console.log('QR passed')
+await p.click('form button')
+await p.locator('.layers button').nth(3).click()
+await p.waitForSelector('.dispatch .tag')
+assert.match(await p.innerText('.dispatch .tag'),/On road/)
+
+await p.context().grantPermissions(['geolocation'])
+await p.context().setGeolocation({latitude:28.61,longitude:77.14,accuracy:12})
+await p.getByText('Share GPS',{exact:true}).first().click()
+await p.getByText('Start sharing',{exact:true}).click()
+await p.waitForSelector('.gpsDot')
+const other=await p.context().newPage()
+other.setDefaultTimeout(5000)
+await other.goto('http://127.0.0.1:5194/#manage')
+await other.waitForSelector('.gpsDot')
+assert.match(await other.innerText('.gpsNote'),/28.61000/)
+await p.getByText('Stop sharing',{exact:true}).click()
+await other.waitForSelector('.gpsDot',{state:'detached'})
+assert.equal(await p.locator('.gpsDot').count(),0)
+console.log('Verified map, trip, browser GPS sharing and removal')
+
+
+await p.getByText('Confirm delivery',{exact:true}).first().click()
+await p.fill('[name=code]',data.jobs.find(j=>j.user).drop)
+await p.click('form button')
+await p.locator('dialog').waitFor({state:'hidden'})
+await p.goto('http://127.0.0.1:5194/#wallet')
+await p.getByText('Print certificate').click()
+await p.waitForSelector('.certificate')
+await p.keyboard.press('Escape')
+await p.goto('http://127.0.0.1:5194/#history')
+await p.locator('main .primary').first().click()
+await p.fill('[name=name]','Demo')
+await p.fill('[name=date]','2026-12-20T11:00')
+await p.click('form button')
+await p.getByText('Track donation').first().click()
+await p.waitForSelector('.trail')
+await p.keyboard.press('Escape')
+await p.locator('.lang').click()
+await p.waitForSelector('html[lang=hi]')
+await p.waitForSelector('nav a[href="#manage"]')
+assert.equal(await p.innerText('nav a[href="#manage"]'),'प्रबंधन')
+console.log('Verified certificate, donation tracking and Hindi navigation')
+}finally{await browser.close();server.close()}
+
+
+
+
